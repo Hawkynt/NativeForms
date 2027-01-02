@@ -250,6 +250,16 @@ internal sealed class WpfImageImportTests : ImportFixture {
   }
 
   [Test]
+  public async Task Given_a_button_with_other_content_Then_what_is_not_converted_does_not_count_for_its_style() {
+    var view = await this.Show("""
+      <Window.Resources><Style TargetType="TextBox"><Setter Property="Background" Value="Red"/></Style></Window.Resources>
+      <Button><StackPanel><TextBox/><TextBox/></StackPanel></Button>
+      """);
+
+    Assert.That(view.Items.Single(static i => i.Item == "Styles").Detail, Does.StartWith("No converted element has the style"));
+  }
+
+  [Test]
   public async Task Given_the_icon_of_a_window_Then_the_form_has_it() {
     this.Write("app.png", Picture(8, 4));
     var view = await this.Show("<Grid/>", "Icon=\"app.png\"");

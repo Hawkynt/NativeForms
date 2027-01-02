@@ -323,7 +323,7 @@ internal sealed partial class MarkupView {
 
   private void Item(ViewElement item, string type, string target, string container, ItemCaption caption) {
     var face = item.Kind == "MenuItem" ? item.Part("Header") is { } header ? this.FaceOf(item, [header], true) : null
-      : type == "ToolStripButton" ? this.FaceOf(item, item.Inner, true) : null;
+      : type == "ToolStripButton" && HoldsImage(item) ? this.FaceOf(item, item.Inner, true) : null;
     // The icon of an item comes before a picture in its caption.
     var icon = item.Part("Icon") is { Kind: "Image" } part ? this.FaceOf(item, [part], true) : null;
     var text = face is not null ? face.Caption : item.Kind == "MenuItem" ? item.Get("Header") ?? item.Part("Header")?.Caption() : item.Caption("Text", "Content");

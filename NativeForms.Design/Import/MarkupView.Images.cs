@@ -127,6 +127,14 @@ internal sealed partial class MarkupView {
   /// <param name="Relation">Where the picture is beside the text.</param>
   private sealed record Face(ViewImage? Image, ViewElement? Text, string? Caption, string Relation);
 
+  /// <summary>Whether the content of an element can be a <see cref="Face"/>. It looks at the file only: an element that is made counts for its style.</summary>
+  private static bool HoldsImage(ViewElement element) {
+    return Content(element.Written) is [XamlObject only] && (IsImage(only) || Content(only) is [var first, var second] && (IsImage(first) || IsImage(second)));
+
+    static bool IsImage(XamlValue value) => value is XamlObject { Form: XamlForm.Element, Type.Name: "Image" };
+    static List<XamlValue>? Content(XamlObject? node) => (node?.Content ?? node?["Content"] ?? node?["Children"])?.Values;
+  }
+
   /// <summary>Reads the content of an element as a picture with or without a text; <see langword="null"/> when it is something else.</summary>
   /// <param name="element">The element.</param>
   /// <param name="content">What is in it.</param>

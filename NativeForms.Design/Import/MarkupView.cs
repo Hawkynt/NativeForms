@@ -340,7 +340,7 @@ internal sealed partial class MarkupView(string path, MigrationReport report, Xa
     _converted.Add(element);
     this.Bind(element, type, target, parent);
     // The text of a caption is no child, and neither is a picture a control has as its own.
-    var face = text is null && type is "Button" or "CheckBox" or "RadioButton" or "Label" && kind != "Separator" ? this.FaceOf(element, element.Inner, false) : null;
+    var face = text is null && type is "Button" or "CheckBox" or "RadioButton" or "Label" && kind != "Separator" && HoldsImage(element) ? this.FaceOf(element, element.Inner, false) : null;
     var caption = face is not null ? face.Caption : text is not null ? text.Plain : type switch {
       "TextBox" => element.Caption("Text", "Value"),
       "Label" or "Button" or "CheckBox" or "RadioButton" => element.Caption("Text", "Content", "Header", "Value"),
