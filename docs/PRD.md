@@ -6225,5 +6225,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [ ] rows of a `DataGrid` and a `GridView`; `CollectionViewSource` and the current item of a collection
   - [ ] bindings of menu and bar items, and in styles
   - [ ] view models of `CommunityToolkit.Mvvm` with generated properties
+- [x] The code of a view by its `x:Class`, in files of any name and number; other types beside it are compiled or reported
+      (#1251), specified in `docs/designer.md` ("Opening WPF, WinUI, MAUI and WebForms views") (`CodeBehindImportTests`).
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.

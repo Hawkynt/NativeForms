@@ -2083,7 +2083,8 @@ the newest versions on nuget.org and names every difference.
 
 Use **File > Open** to select a solution, C# project or a single `.xaml`, `.aspx` or `.ascx`
 file. The wizard fills in the source path. Choose the project to include related views and
-helper code. A single view imports just the view and adjacent `.cs` file into a new project.
+helper code. A single view imports just the view and adjacent `.cs` file into a new project: `MainWindow.xaml.cs`, or
+`MainWindow.cs` where that one has the view's class.
 
 ```sh
 nativeforms-designer import Desktop.sln
@@ -2104,7 +2105,15 @@ column. A view that is not well-formed is reported with its line and left out; t
 generated classes together with candidate methods and helper files. Compatible handlers can
 run in the new app. Review them before starting it. Where the project's own namespaces or types have the name of one the
 designer code uses, such as `Store.Point` or a class `Size`, that code says `global::System.Drawing.Point`, and the designer
-keeps it so when it changes the value (#1200). The original source stays alongside the
+keeps it so when it changes the value (#1200).
+
+The code of a XAML view is the class `x:Class` names, with its namespace, in whatever files the project compiles (#1251):
+`MainWindow.cs` counts as much as `MainWindow.xaml.cs`, and a class in several files brings the members of all of them. Where
+several views name one class, as for platforms, and where a view names none, the file named after the view counts
+alone. Other types in such a file go into `NativeFormsViews/<Name>.Types.cs`; one that does not compile is reported with
+file and line.
+
+The original source stays alongside the
 generated files. The original project is saved with the suffix `.csproj.original`. The new SDK
 project uses an explicit compile list and NativeForms packages. Review any other dependencies,
 build settings and assets you need to bring back.

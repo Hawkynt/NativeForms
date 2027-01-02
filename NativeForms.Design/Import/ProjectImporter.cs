@@ -129,6 +129,8 @@ public static class ProjectImporter {
         File.Copy(entry, Path.Combine(stage, Path.GetFileName(entry)));
         if (File.Exists(entry + ".cs") && !IsLink(entry + ".cs"))
           File.Copy(entry + ".cs", Path.Combine(stage, Path.GetFileName(entry) + ".cs"));
+        else if (Path.ChangeExtension(entry, ".cs") is var code && File.Exists(code) && !IsLink(code) && ViewCode.Belongs(code, entry))
+          File.Copy(code, Path.Combine(stage, Path.GetFileName(code)));
         File.WriteAllText(Path.Combine(stage, entryName), "<Project />");
       } else {
         var encodings = options.InPlace ? null : report;
