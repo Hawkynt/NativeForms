@@ -1,4 +1,5 @@
 using System.Drawing;
+using System.Globalization;
 using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Charting;
@@ -240,7 +241,8 @@ public partial class Chart {
 
   private void LayoutInside(ChartArea area, Rectangle bounds, Font font) {
     this.LayoutPlot(area, bounds, font);
-    var plot = Rectangle.Inflate(area.Context.PlotArea, -this.Scale(4), -this.Scale(4));
+    // A pie is a circle in the middle of its area, whose sides are free.
+    var plot = Rectangle.Inflate(area.Context.UsesAxes ? area.Context.PlotArea : area.Context.Bounds, -this.Scale(4), -this.Scale(4));
     this.LayoutDocked(area, ref plot, font, true);
   }
 
@@ -254,6 +256,7 @@ public partial class Chart {
     context.PlotArea = bounds;
     context.Flatten();
     context.SplitX(false);
+    context.BarStep = 0;
     context.IsHorizontal = context.IsCategorical = context.FirstCategoryOnTop = context.InvertsValues = context.IsZoomed = false;
     this.GroupSeries(area, context);
 
@@ -342,18 +345,41 @@ public partial class Chart {
   /// <summary>What the points along one of the category axes are.</summary>
   private void PrepareX(ChartRenderContext context, bool second) {
     context.Turn(second);
-    var (categorical, allIndexed, maxCount) = (false, true, 0);
+    var (categorical, atValues, allIndexed, maxCount) = (false, this.BarsAtXValues && context.XAxis.ScaleType != ChartScaleType.Logarithmic, true, 0);
     for (var g = 0; g < context.GroupCount; ++g)
       if (context.Groups[g] is var group && group.OnSecondX == second) {
-        categorical |= group.Renderer.IsCategorical;
+        if (group.Renderer.IsCategorical)
+          (categorical, atValues) = (true, atValues && group.Renderer.StandsAtXValues);
         foreach (var series in group.Series) {
           allIndexed &= series.Indexed;
           maxCount = Math.Max(maxCount, series.Points.Count);
         }
       }
 
-    (context.IsCategorical, context.AllIndexed) = (categorical, allIndexed);
+    atValues &= categorical && !allIndexed;
+    (context.IsCategorical, context.AllIndexed) = (categorical && !atValues, allIndexed);
+    context.BarStep = atValues ? StepOf(context) : 0;
     this.ComputeXRange(context, allIndexed, maxCount);
+  }
+
+  /// <summary>The smallest distance of two neighbours among the X values of the bars along an axis, 1 when there are no two.</summary>
+  private static double StepOf(ChartRenderContext context) {
+    var (buffer, count, step) = (context.Categories, 0, double.PositiveInfinity);
+    for (var g = 0; g < context.GroupCount; ++g)
+      if (context.Groups[g] is { Renderer.IsCategorical: true } group && group.OnSecondX == context.OnSecondX)
+        foreach (var series in group.Series)
+          for (var i = 0; i < series.Points.Count; ++i) {
+            if (count == buffer.Length)
+              Array.Resize(ref buffer, Math.Max(16, buffer.Length * 2));
+            buffer[count++] = context.PlotX(series, i);
+          }
+
+    Array.Sort(buffer, 0, count);
+    for (var i = 1; i < count; ++i)
+      if (buffer[i] - buffer[i - 1] is > 0 and var way)
+        step = Math.Min(step, way);
+    context.SetCategories(buffer, 0);
+    return double.IsFinite(step) ? step : 1;
   }
 
   private void GroupSeries(ChartArea area, ChartRenderContext context) {
@@ -463,6 +489,12 @@ public partial class Chart {
     if (min > max)
       (min, max) = (0, 1);
 
+    // Bars have room at both ends: as far as to a neighbour, or their own width without a margin.
+    if (context.BarStep is > 0 and var step) {
+      var room = axis.IsMarginVisible || min == max ? step : step * Renderers.BarRenderer.PointWidth / 2;
+      (min, max) = (min - room, max + room);
+    }
+
     double interval;
     var unit = ChartIntervalType.Number;
     var dates = !allIndexed && axis.ScaleType != ChartScaleType.Logarithmic && ChartIntervals.IsDate(axis.Layout.ValueType);
@@ -474,6 +506,9 @@ public partial class Chart {
       interval = 1;
     } else if (axis.ScaleType == ChartScaleType.Logarithmic)
       (min, max, interval) = LogBounds(min, max, axis.LogarithmBase);
+    else if (context.BarStep > 0)
+      interval = (max - min) / context.BarStep <= 20 ? context.BarStep // as in DataVisualization
+        : ChartAxis.CalculateNiceBounds(min, max, axis.StepsFor(context.IsHorizontal ? context.Bounds.Height : context.Bounds.Width, 80)).Interval;
     else if (min == max)
       (min, max, interval) = (min - 1, max + 1, 1);
     else
@@ -634,6 +669,11 @@ public partial class Chart {
     y2.Layout.Shown = showSecondary;
     if (context.SplitsX && x2 is not null)
       x2.Layout.Shown = x2.Enabled != ChartAxisEnabled.False;
+    if (!this.ShowEmptyAxes && IsEmpty(context))
+      foreach (var axis in (ReadOnlySpan<ChartAxis?>)[x, y, y2, x2])
+        if (axis is not null && axis.Enabled != ChartAxisEnabled.True)
+          (axis.Layout.Shown, axis.Layout.Off) = (false, true);
+    showSecondary = y2.Layout.Shown;
     bounds = this.WithoutBars(bounds, area);
     context.Turn(false);
     x.Layout.Min = context.XMin;
@@ -650,6 +690,7 @@ public partial class Chart {
         (x2.Layout.Min, x2.Layout.Max) = (context.XMin, context.XMax);
       } else
         MirrorX(x2, x);
+      x2.Layout.Shown &= !x2.Layout.Off;
     }
 
     this.TickLabels(context, x);
@@ -833,6 +874,15 @@ public partial class Chart {
       : (from.Interval, from.IntervalType);
   }
 
+  /// <summary>Whether no series of an area has a point.</summary>
+  private static bool IsEmpty(ChartRenderContext context) {
+    for (var g = 0; g < context.GroupCount; ++g)
+      foreach (var series in context.Groups[g].Series)
+        if (series.Points.Count > 0)
+          return false;
+    return true;
+  }
+
   /// <summary>Whether a series runs along the first category axis.</summary>
   private static bool UsesFirstX(ChartRenderContext context) {
     for (var g = 0; g < context.GroupCount; ++g)
@@ -860,9 +910,16 @@ public partial class Chart {
     };
   }
 
-  /// <summary>Whether a label stands too near to an end of its axis for <see cref="ChartLabelStyle.IsEndLabelVisible"/>.</summary>
-  private static bool IsEndLabel(ChartAxis axis, double value, double distance)
-    => !axis.LabelStyle.IsEndLabelVisible && axis.Layout.Slots == 0 && (value - axis.Layout.Min <= distance / 2 || axis.Layout.Max - value <= distance / 2);
+  /// <summary>
+  /// Whether a label is one <see cref="ChartLabelStyle.IsEndLabelVisible"/> hides. The labels of numbers have ends only
+  /// where the first stands at the start of the axis: otherwise it sets <paramref name="hidden"/> to <see langword="false"/>.
+  /// </summary>
+  private static bool IsEndLabel(ChartAxis axis, double value, double distance, ref bool hidden) {
+    var layout = axis.Layout;
+    if (hidden && layout.Count == 0 && value - layout.Min is var way && way > distance * 1e-9 && way < distance && !(axis.ScaleType == ChartScaleType.DateTime || ChartIntervals.IsDate(layout.ValueType)))
+      hidden = false;
+    return hidden && (value - layout.Min <= distance / 2 || layout.Max - value <= distance / 2);
+  }
 
   /// <summary>The ticks of the category axis: one per slot, or every interval of the range.</summary>
   private void TickLabels(ChartRenderContext context, ChartAxis axis) {
@@ -882,13 +939,14 @@ public partial class Chart {
     }
 
     layout.OwnLabels = axis.LabelStyle.HasOwnInterval || !axis.LabelStyle.IsEndLabelVisible;
+    var hidden = !axis.LabelStyle.IsEndLabelVisible && layout.Slots == 0;
     for (var walk = ChartIntervals.Walk(axis, axis.LabelStyle); layout.Count < 500 && walk.MoveNext();) {
       var value = walk.Current;
-      if (IsEndLabel(axis, value, walk.Distance))
+      if (IsEndLabel(axis, value, walk.Distance, ref hidden))
         continue;
 
       layout.Add(value, context.IsCategorical ? this.CategoryLabel(context, (int)value, allIndexed)
-        : allIndexed ? this.IndexLabel(context, (int)Math.Round(value) - 1) ?? axis.FormatValue(value) : axis.FormatValue(value));
+        : allIndexed ? this.IndexLabel(context, (int)Math.Round(value) - 1) ?? axis.FormatValue(value) : ValueLabel(context, value) ?? axis.FormatValue(value));
     }
   }
 
@@ -918,8 +976,9 @@ public partial class Chart {
     // A renderer's own texts (names of rows, dates) give way to a format the axis sets.
     var renderer = context.GroupCount == 1 && string.IsNullOrEmpty(axis.LabelStyle.Format) && axis.ScaleType == ChartScaleType.Linear ? context.Use(0) : null;
     layout.OwnLabels = axis.LabelStyle.HasOwnInterval || !axis.LabelStyle.IsEndLabelVisible;
+    var hidden = !axis.LabelStyle.IsEndLabelVisible && layout.Slots == 0;
     for (var walk = ChartIntervals.Walk(axis, axis.LabelStyle); layout.Count < 500 && walk.MoveNext();)
-      if (!IsEndLabel(axis, walk.Current, walk.Distance))
+      if (!IsEndLabel(axis, walk.Current, walk.Distance, ref hidden))
         layout.Add(walk.Current, renderer?.FormatAxisValue(context, walk.Current) ?? axis.FormatValue(walk.Current));
   }
 
@@ -966,6 +1025,27 @@ public partial class Chart {
     return axis.FormatValue(x);
   }
 
+  /// <summary>
+  /// The axis label of a point at an X value where bars stand at theirs. Other values have none where a series is labelled
+  /// from its first to its last point.
+  /// </summary>
+  private static string? ValueLabel(ChartRenderContext context, double value) {
+    if (!(context.BarStep > 0))
+      return null;
+
+    var labelled = false;
+    for (var g = 0; g < context.GroupCount; ++g)
+      foreach (var series in context.Groups[g].OnSecondX == context.OnSecondX ? context.Groups[g].Series : []) {
+        var points = series.Points.Items;
+        labelled |= points is [{ ShownAxisLabel.Length: > 0 }, ..] and [.., { ShownAxisLabel.Length: > 0 }];
+        foreach (var point in points)
+          if (Math.Abs(point.XValue - value) < context.BarStep * 1e-6 && point.ShownAxisLabel is { Length: > 0 } label)
+            return label;
+      }
+
+    return labelled ? string.Empty : null;
+  }
+
   /// <summary>The axis label of the <paramref name="index"/>th point of the first series that has one.</summary>
   private string? IndexLabel(ChartRenderContext context, int index) {
     if (index < 0)
@@ -975,6 +1055,13 @@ public partial class Chart {
       foreach (var series in context.Groups[g].OnSecondX == context.OnSecondX ? context.Groups[g].Series : [])
         if (index < series.Points.Count && series.Points.Items[index].ShownAxisLabel is { Length: > 0 } label)
           return label;
+
+    // Points without X values of a series of dates count the days, as in DataVisualization, once there is a format for them.
+    if (context.XAxis.LabelStyle.Format is { Length: > 0 } format)
+      for (var g = 0; g < context.GroupCount; ++g)
+        foreach (var series in context.Groups[g].OnSecondX == context.OnSecondX ? context.Groups[g].Series : [])
+          if (ChartIntervals.IsDate(series.XValueType) && AllAtZero(series))
+            return DateTime.FromOADate(index + 1).ToString(format, CultureInfo.CurrentCulture);
 
     return null;
   }

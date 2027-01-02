@@ -155,6 +155,8 @@ internal sealed partial class WinFormsRewriter {
       this.Record(statement, colour.Left.ToString(), "Use ResetBackColor: it gives the button the theme's face back.");
       return [Member(colour.Left) is { Receiver: { } button } ? $"{this.Visit(button)!.WithoutTrivia()}.ResetBackColor();" : "ResetBackColor();"];
     }
+    if (this.ChartingPathCall(statement.Expression) is { } path)
+      return path;
     switch (statement.Expression) {
       case AssignmentExpressionSyntax assignment when Member(assignment.Left) is var (receiver, name, node): {
         var use = assignment.Kind() switch {

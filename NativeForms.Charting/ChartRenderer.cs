@@ -31,6 +31,9 @@ public abstract class ChartRenderer {
   /// <summary>Whether points sit in evenly spaced category slots (bars, columns, candles) rather than at their X value.</summary>
   public virtual bool IsCategorical => false;
 
+  /// <summary>Whether a categorical renderer can place its points at their X values as well (<see cref="Chart.BarsAtXValues"/>).</summary>
+  internal virtual bool StandsAtXValues => false;
+
   /// <summary>Whether horizontal categories start at the top (rows are read downwards) rather than at the bottom.</summary>
   public virtual bool FirstCategoryOnTop => false;
 
@@ -442,7 +445,7 @@ public sealed class ChartRenderContext {
   internal bool OnSecondX { get; private set; }
 
   private sealed class XScale {
-    public double Min, Max;
+    public double Min, Max, Step;
     public double[] Categories = [];
     public int Count;
     public bool IsCategorical, AllIndexed;
@@ -471,6 +474,7 @@ public sealed class ChartRenderContext {
     var other = _otherX ??= new();
     (this.XMin, other.Min) = (other.Min, this.XMin);
     (this.XMax, other.Max) = (other.Max, this.XMax);
+    (this.BarStep, other.Step) = (other.Step, this.BarStep);
     (this.Categories, other.Categories) = (other.Categories, this.Categories);
     (this.CategoryCount, other.Count) = (other.Count, this.CategoryCount);
     (this.IsCategorical, other.IsCategorical) = (other.IsCategorical, this.IsCategorical);
@@ -507,6 +511,9 @@ public sealed class ChartRenderContext {
 
   /// <summary>Whether points sit in category slots: <see cref="CategoryCount"/> slots, one per X value in <see cref="Categories"/>.</summary>
   public bool IsCategorical { get; internal set; }
+
+  /// <summary>The smallest distance of two X values where bars stand at them, which is the room of a bar; 0 otherwise.</summary>
+  internal double BarStep { get; set; }
 
   /// <summary>Whether horizontal categories start at the top.</summary>
   internal bool FirstCategoryOnTop { get; set; }
@@ -607,6 +614,9 @@ public sealed class ChartRenderContext {
     return series.IsXValueIndexed || this.Chart!.IsIndexed(series) ? index + 1 : point.XValue;
   }
 
+  /// <summary>Whether a bar at its X value stands outside the range of its axis, so that neither it nor its label shows.</summary>
+  internal bool IsBeyond(ChartSeries series, int index) => this.BarStep > 0 && this.PlotX(series, index) is var x && (x < this.XMin || x > this.XMax);
+
   /// <summary>The slot of a point in a categorical area.</summary>
   public int CategoryOf(ChartSeries series, int index) {
     ArgumentNullException.ThrowIfNull(series);
@@ -648,8 +658,8 @@ public sealed class ChartRenderContext {
     return place <= 0 ? this.Categories[0] : this.Categories[slot] + (place - slot) * (this.Categories[slot + 1] - this.Categories[slot]);
   }
 
-  /// <summary>The width of one category slot in pixels, along the category axis.</summary>
-  public double SlotSize => this.CategoryCount == 0 ? 0 : (this.IsHorizontal ? this.PlotArea.Height : this.PlotArea.Width) / (this.IsZoomed ? Math.Max(1, this.XMax - this.XMin) : this.CategoryCount);
+  /// <summary>The width of one category slot in pixels, along the category axis, or of the smallest distance of bars at their X values.</summary>
+  public double SlotSize => this.BarStep > 0 ? (this.IsHorizontal ? this.PlotArea.Height : this.PlotArea.Width) * this.BarStep / (this.XMax - this.XMin) : this.CategoryCount == 0 ? 0 : (this.IsHorizontal ? this.PlotArea.Height : this.PlotArea.Width) / (this.IsZoomed ? Math.Max(1, this.XMax - this.XMin) : this.CategoryCount);
 
   /// <summary>The value-axis pixel of zero, clamped into the plot (the base of bars and areas).</summary>
   public int Baseline(ChartAxisType axis = ChartAxisType.Primary) {

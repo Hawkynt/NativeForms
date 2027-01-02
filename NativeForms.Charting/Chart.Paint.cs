@@ -175,7 +175,7 @@ public partial class Chart {
 
   /// <summary>Draws the strip lines of an axis; without a surface it draws nothing and tells the one at a point.</summary>
   private ChartStripLine? PaintStrips(IGraphics? g, ITheme theme, ChartRenderContext context, ChartAxis axis, Point at = default) {
-    if (axis.Strips is not { Count: > 0 } strips || axis.AxisType == ChartAxisType.Secondary && !axis.Layout.Shown)
+    if (axis.Layout.Off || axis.Strips is not { Count: > 0 } strips || axis.AxisType == ChartAxisType.Secondary && !axis.Layout.Shown)
       return null;
 
     ChartStripLine? found = null;
@@ -301,7 +301,7 @@ public partial class Chart {
   /// <summary>Draws the minor lines; without a surface it draws nothing and tells whether one is at a pixel.</summary>
   private bool PaintMinorGrid(IGraphics? g, ITheme theme, ChartRenderContext context, ChartAxis axis, Point at = default) {
     var layout = axis.Layout;
-    if (!layout.Shown && axis.IsXAxis)
+    if (layout.Off || !layout.Shown && axis.IsXAxis)
       return false;
 
     var plot = context.PlotArea;
@@ -321,7 +321,7 @@ public partial class Chart {
   private bool PaintMajorGrid(IGraphics? g, ITheme theme, ChartRenderContext context, ChartAxis axis, Point at = default) {
     var layout = axis.Layout;
     var major = axis.MajorGrid;
-    if (!major.Enabled || !layout.Shown && axis.IsXAxis)
+    if (!major.Enabled || layout.Off || !layout.Shown && axis.IsXAxis)
       return false;
 
     var plot = context.PlotArea;
@@ -367,7 +367,7 @@ public partial class Chart {
     if (minor.HasOwnInterval)
       return ChartIntervals.Walk(axis, minor);
     if (!ChartIntervals.IsDate(layout.IntervalType))
-      return new(layout, layout.Interval / 5, ChartIntervalType.Number, 0, ChartIntervalType.Number);
+      return new(layout, layout.Interval / 5, ChartIntervalType.Number, ChartIntervals.Start(axis, null), ChartIntervalType.Number);
 
     var (size, type) = ChartIntervals.Automatic(layout.Min, layout.Min + (layout.Max - layout.Min) / 4, layout.ValueType == ChartValueType.Date);
     return new(layout, size, type, 0, type);
