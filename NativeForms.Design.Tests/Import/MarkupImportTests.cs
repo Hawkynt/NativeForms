@@ -175,7 +175,7 @@ internal sealed class MarkupImportTests : ImportFixture {
   }
 
   [Test]
-  public async Task Given_FormattedText_When_Imported_Then_TheLabelHasAllOfItAndTheFormattingIsReported() {
+  public async Task Given_FormattedText_When_Imported_Then_ABoxShowsItAndTheBindingIsReported() {
     var (designer, result) = await this.View($$"""
       <Window {{Wpf}}>
         <StackPanel>
@@ -186,9 +186,9 @@ internal sealed class MarkupImportTests : ImportFixture {
       </Window>
       """);
     Assert.Multiple(() => {
-      Assert.That(designer, Does.Contain("this.hello.Text = \"Hello world\\nagain \"").And.Contain("this.go.Text = \"Go\""));
-      Assert.That(Attention(result), Is.EqualTo(new[] { "3 Bold", "4 Run" }));
-      Assert.That(result.Report.Items.Single(i => i.Item == "Run").Detail, Does.Contain("{Binding Name}"));
+      Assert.That(designer, Does.Contain("this.hello = new Hawkynt.NativeForms.RichTextBox();").And.Contain(@"Hello {\\b world}\\par\\pard\\ql again ").And.Contain("this.go.Text = \"Go\""));
+      Assert.That(Attention(result), Is.EqualTo(new[] { "4 Text" }));
+      Assert.That(result.Report.Items.Single(i => i.Item == "Text").Detail, Does.Contain("{Binding Name}"));
     });
   }
 

@@ -20,6 +20,7 @@ internal sealed partial class WpfMapping {
     new("VirtualizingStackPanel", "TableLayoutPanel", "Has all its children, also those out of view."),
     new("WrapPanel", "FlowLayoutPanel", "Scrolls when its children do not fit."),
 
+    new("AccessText", "Label"),
     new("Button", "Button"),
     new("ContextMenu", "ContextMenuStrip") { Kind = WpfElementKind.Part },
     new("Calendar", "MonthCalendar"),
@@ -34,6 +35,9 @@ internal sealed partial class WpfMapping {
     new("DataGridTextColumn", "DataGridViewColumn") { Kind = WpfElementKind.Part },
     new("DatePicker", "DateTimePicker"),
     new("Expander", "Expander", "Without an access key."),
+    new("FlowDocumentPageViewer", "RichTextBox", "Read-only; it scrolls instead of turning pages."),
+    new("FlowDocumentReader", "RichTextBox", "Read-only; it scrolls, without the bar of the reader."),
+    new("FlowDocumentScrollViewer", "RichTextBox", "Read-only."),
     new("GridSplitter", "TableLayoutSplitter"),
     new("GridView", "the view Details") { Kind = WpfElementKind.Part },
     new("GridViewColumn", "ColumnHeader") { Kind = WpfElementKind.Part },
@@ -52,7 +56,7 @@ internal sealed partial class WpfMapping {
     new("ProgressBar", "ProgressBar"),
     new("RadioButton", "RadioButton"),
     new("RepeatButton", "Button"),
-    new("RichTextBox", "RichTextBox", "Without its document (#489)."),
+    new("RichTextBox", "RichTextBox"),
     new("ScrollBar", "VScrollBar", "An HScrollBar when it is horizontal."),
     new("Separator", "Label", "A line; in a menu or bar a ToolStripSeparator."),
     new("Slider", "TrackBar", "Counts in whole numbers."),
@@ -60,7 +64,7 @@ internal sealed partial class WpfMapping {
     new("StatusBarItem", "ToolStripStatusLabel", "Or the item for the one control in it.") { Kind = WpfElementKind.Part },
     new("TabControl", "TabControl"),
     new("TabItem", "TabPage", "Without an access key.") { Kind = WpfElementKind.Part },
-    new("TextBlock", "Label"),
+    new("TextBlock", "Label", "A LinkLabel when it has links, a read-only RichTextBox when it has several formats."),
     new("TextBox", "TextBox"),
     new("ToggleButton", "CheckBox", "Looks like a button."),
     new("ToolBar", "ToolStrip"),
@@ -69,19 +73,32 @@ internal sealed partial class WpfMapping {
     new("TreeViewItem", "TreeNode") { Kind = WpfElementKind.Part },
     new("WebBrowser", "WebView"),
 
-    new("Bold", "the text of the caption") { Kind = WpfElementKind.Text },
-    new("Hyperlink", "the text of the caption") { Kind = WpfElementKind.Text },
-    new("Italic", "the text of the caption") { Kind = WpfElementKind.Text },
-    new("LineBreak", "a line break in the caption") { Kind = WpfElementKind.Text },
-    new("Run", "the text of the caption") { Kind = WpfElementKind.Text },
-    new("Span", "the text of the caption") { Kind = WpfElementKind.Text },
-    new("Underline", "the text of the caption") { Kind = WpfElementKind.Text },
+    new("Bold", "bold text") { Kind = WpfElementKind.Text },
+    new("Figure", "its text, after the paragraph") { Kind = WpfElementKind.Text },
+    new("Floater", "its text, after the paragraph") { Kind = WpfElementKind.Text },
+    new("FlowDocument", "Rtf") { Kind = WpfElementKind.Text },
+    new("Hyperlink", "LinkLabel.Link", "In a document only its look.") { Kind = WpfElementKind.Text },
+    new("Italic", "italic text") { Kind = WpfElementKind.Text },
+    new("LineBreak", "a line break") { Kind = WpfElementKind.Text },
+    new("List", "paragraphs with bullets or numbers") { Kind = WpfElementKind.Text },
+    new("ListItem", "a paragraph with a bullet or number") { Kind = WpfElementKind.Text },
+    new("Paragraph", "a paragraph") { Kind = WpfElementKind.Text },
+    new("Run", "text") { Kind = WpfElementKind.Text },
+    new("Section", "its paragraphs") { Kind = WpfElementKind.Text },
+    new("Span", "text") { Kind = WpfElementKind.Text },
+    new("Table", "lines with tab stops", "Columns of one width; cells of several paragraphs on one line.") { Kind = WpfElementKind.Text },
+    new("TableCell", "text at a tab stop") { Kind = WpfElementKind.Text },
+    new("TableRow", "a line") { Kind = WpfElementKind.Text },
+    new("TableRowGroup", "its lines") { Kind = WpfElementKind.Text },
+    new("Underline", "underlined text") { Kind = WpfElementKind.Text },
   ];
 
   private static readonly string[] _items = ["ComboBoxItem", "ListBoxItem", "ListViewItem"];
   private static readonly string[] _lists = ["ComboBox", "ListBox", "ListView"];
   private static readonly string[] _toggles = ["CheckBox", "RadioButton", "ToggleButton"];
   private static readonly string[] _texts = ["Label", "TextBlock"];
+  private static readonly string[] _viewers = ["FlowDocumentPageViewer", "FlowDocumentReader", "FlowDocumentScrollViewer"];
+  private static readonly string[] _textParts = ["Bold", "Figure", "Floater", "FlowDocument", "Hyperlink", "Italic", "LineBreak", "List", "ListItem", "Paragraph", "Run", "Section", "Span", "Table", "TableCell", "TableRow", "TableRowGroup", "Underline"];
   private static readonly string[] _headed = ["GroupBox", "Expander", "TabItem"];
   private static readonly string[] _ranges = ["Slider", "ScrollBar"];
   private static readonly string[] _parts = ["ContextMenu", "MenuItem", "Popup", "TabItem", "TreeViewItem", "StatusBarItem"];
@@ -89,6 +106,10 @@ internal sealed partial class WpfMapping {
 
   private const string OnlyBold = "Bold and heavier are bold, normal is regular; the report has any other weight.";
   private const string OneColour = "One colour without transparency. A colour of the system follows the theme.";
+  private const string Lines = "Underline and Strikethrough; the report has the others.";
+  private const string Breaks = "A label breaks a text that does not fit also without it.";
+  private const string Cut = "Words are cut between characters too.";
+  private const string OneFont = "A font by its name; one in a file of the project is reported.";
   private const string InCell = "Of a text, also its TextAlign.";
 
   private static readonly WpfMemberMap[] _defaultMembers = [
@@ -143,8 +164,51 @@ internal sealed partial class WpfMapping {
     new("Decorator", "Child", "the controls in it", ["Border", "Viewbox"]) { IsContent = true },
     new("Panel", "Children", "Controls") { IsContent = true },
     new("ItemsControl", "Items", "Items", [.. _lists, "ItemsControl", "Menu", "MenuItem", "ContextMenu", "ToolBar", "StatusBar", "TabControl", "TreeView", "TreeViewItem"]) { IsContent = true },
-    new("TextBlock", "Inlines", "Text", Note: "Without its formatting.") { IsContent = true },
-    new("Span", "Inlines", "Text", Note: "Without its formatting.") { IsContent = true },
+    new("TextBlock", "Inlines", "Text, Links or Rtf") { IsContent = true },
+    new("Span", "Inlines", "Text, Links or Rtf") { IsContent = true },
+    new("Hyperlink", "NavigateUri", "LinkData", Note: "A web address opens in the browser where no handler answers the link; a page is reported."),
+    new("Hyperlink", "Click", "LinkClicked", Note: "Reported when the links of a label have several handlers."),
+    new("Hyperlink", "RequestNavigate", "LinkClicked", Note: "Reported when the links of a label have several handlers."),
+    new("TextElement", "Foreground", "Rtf", _textParts, OneColour) { IsPartial = true },
+    new("TextElement", "Background", "Rtf", _textParts, OneColour) { IsPartial = true },
+    new("TextElement", "FontSize", "Rtf", _textParts, "In points instead of 1/96 inch."),
+    new("TextElement", "FontWeight", "Rtf", _textParts, OnlyBold) { IsPartial = true },
+    new("TextElement", "FontStyle", "Rtf", _textParts),
+    new("TextElement", "FontFamily", "Rtf", _textParts, OneFont) { IsPartial = true },
+    new("Inline", "TextDecorations", "Rtf", _textParts, Lines) { IsPartial = true },
+    new("Paragraph", "TextDecorations", "Rtf", _textParts, Lines) { IsPartial = true },
+    new("Paragraph", "Inlines", "Rtf") { IsContent = true },
+    new("Paragraph", "TextIndent", "Rtf"),
+    new("Block", "TextAlignment", "Rtf", _textParts, "Justify becomes left, which the report says."),
+    new("Block", "Margin", "Rtf", _textParts, "Left and right; above and below an empty line, and only in a viewer."),
+    new("FlowDocument", "Blocks", "Rtf") { IsContent = true },
+    new("FlowDocument", "Foreground", "Rtf", Note: OneColour) { IsPartial = true },
+    new("FlowDocument", "Background", "Rtf", Note: "Behind the text. " + OneColour) { IsPartial = true },
+    new("FlowDocument", "FontSize", "Rtf", Note: "In points instead of 1/96 inch."),
+    new("FlowDocument", "FontWeight", "Rtf", Note: OnlyBold) { IsPartial = true },
+    new("FlowDocument", "FontStyle", "Rtf"),
+    new("FlowDocument", "FontFamily", "Rtf", Note: OneFont) { IsPartial = true },
+    new("FlowDocument", "TextAlignment", "Rtf", Note: "Justify becomes left, which the report says."),
+    new("Section", "Blocks", "Rtf") { IsContent = true },
+    new("AnchoredBlock", "Blocks", "Rtf") { IsContent = true },
+    new("AnchoredBlock", "TextAlignment", "Rtf", _textParts, "Justify becomes left, which the report says."),
+    new("List", "ListItems", "Rtf") { IsContent = true },
+    new("List", "MarkerStyle", "Rtf", Note: "Every sign is a round bullet."),
+    new("List", "StartIndex", "Rtf"),
+    new("ListItem", "Blocks", "Rtf") { IsContent = true },
+    new("ListItem", "TextAlignment", "Rtf", Note: "Justify becomes left, which the report says."),
+    new("ListItem", "Margin", "Rtf", Note: "Left and right."),
+    new("Table", "RowGroups", "Rtf") { IsContent = true },
+    new("TableRowGroup", "Rows", "Rtf") { IsContent = true },
+    new("TableRow", "Cells", "Rtf") { IsContent = true },
+    new("TableCell", "Blocks", "Rtf") { IsContent = true },
+    new("RichTextBox", "Document", "Rtf") { IsContent = true },
+    new("FlowDocumentReader", "Document", "Rtf") { IsContent = true },
+    new("FlowDocumentScrollViewer", "Document", "Rtf") { IsContent = true },
+    new("DocumentViewerBase", "Document", "Rtf", ["FlowDocumentPageViewer"]) { IsContent = true },
+    new("FlowDocumentReader", "Zoom", "ZoomFactor"),
+    new("FlowDocumentScrollViewer", "Zoom", "ZoomFactor"),
+    new("FlowDocumentPageViewer", "Zoom", "ZoomFactor"),
     new("Run", "Text", "Text") { IsContent = true },
 
     new("Border", "BorderThickness", "BorderStyle", Note: "With a BorderBrush one pixel is drawn in the colour of the theme; the rest is padding."),
@@ -276,6 +340,20 @@ internal sealed partial class WpfMapping {
     new("TextBlock", "FontSize", "Font", ["TextBlock"], Note: "In points instead of 1/96 inch."),
     new("TextBlock", "FontWeight", "Font", ["TextBlock"], Note: OnlyBold) { IsPartial = true },
     new("TextBlock", "Padding", "Padding"),
+    new("TextBlock", "TextDecorations", "Font", ["TextBlock"], Note: Lines) { IsPartial = true },
+    new("TextBlock", "TextTrimming", "AutoEllipsis", ["TextBlock"], Note: Cut),
+    new("TextBlock", "TextWrapping", "how it is measured", ["TextBlock"], Note: Breaks),
+    new("TextBox", "TextWrapping", "Multiline, WordWrap"),
+    new("Label", "Target", "MnemonicTarget", Note: "By ElementName or x:Reference.") { IsPartial = true },
+    new("AccessText", "Text", "Text"),
+    new("AccessText", "Foreground", "ForeColor", Note: OneColour) { IsPartial = true },
+    new("AccessText", "Background", "BackColor", Note: OneColour) { IsPartial = true },
+    new("AccessText", "FontSize", "Font", Note: "In points instead of 1/96 inch."),
+    new("AccessText", "FontWeight", "Font", Note: OnlyBold) { IsPartial = true },
+    new("AccessText", "TextAlignment", "TextAlign", Note: "Justify becomes left, which the report says."),
+    new("AccessText", "TextDecorations", "Font", Note: Lines) { IsPartial = true },
+    new("AccessText", "TextTrimming", "AutoEllipsis", Note: Cut),
+    new("AccessText", "TextWrapping", "how it is measured", Note: Breaks),
   ];
 
   private const string ThreeD = "A 3-D scene; the toolkit draws in two dimensions.";

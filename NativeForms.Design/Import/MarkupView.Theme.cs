@@ -23,7 +23,7 @@ internal sealed partial class MarkupView {
 
     var around = _colours.GetValueOrDefault(parent);
     var field = type is "TextBox" or "ComboBox" or "ListBox" or "ListView" or "DataGridView" or "TreeView" or "MonthCalendar" or "DateTimePicker";
-    var surface = field ? "FieldBackground" : "ControlBackground";
+    var surface = field || element.IsBox ? "FieldBackground" : "ControlBackground";
     var isButton = type == "Button";
     var back = element.Colour("Background") switch {
       Color { A: 0 } when isButton => new Shade(Name(Color.Transparent)),
@@ -31,13 +31,15 @@ internal sealed partial class MarkupView {
       Color { A: 0 } => around.Back ?? (field ? "ControlBackground" : null),
       // The window's own face.
       "WindowBackground" when target == "this" => null,
+      // A text has no background of its own, which its box must not show.
+      null when element.IsBox => around.Back ?? "ControlBackground",
       null => field ? surface : isButton ? null : around.Back,
       Color own => new Shade(this.Shared(element, "Color", Name(own), "Background")),
       var own => own,
     };
     var inherits = type is "Form" or "Panel" or "TableLayoutPanel" or "FlowLayoutPanel" or "PictureBox" or "GroupBox" || element is AddedElement || element.Kind is "TextBlock" or "Run";
-    var fore = element.Colour("Foreground") switch { null or Color { A: 0 } => inherits ? around.Fore : "ControlText", Color own => new Shade(this.Shared(element, "Color", Name(own), "Foreground")), var own => own };
-    _colours[target] = (Set("BackColor", back, isButton ? null : around.Back, surface), Set("ForeColor", fore, around.Fore, "ControlText"));
+    var fore = element.Colour("Foreground") switch { null or Color { A: 0 } when element.IsBox => around.Fore ?? "ControlText", null or Color { A: 0 } => inherits ? around.Fore : "ControlText", Color own => new Shade(this.Shared(element, "Color", Name(own), "Foreground")), var own => own };
+    _colours[target] = (Set("BackColor", back, isButton ? null : around.Back, surface), Set("ForeColor", fore, around.Fore, element.IsBox ? "FieldText" : "ControlText"));
 
     object? Set(string property, object? colour, object? inherited, string own) {
       if (colour is null || colour.Equals(inherited) || inherited is null && own.Equals(colour))

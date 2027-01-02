@@ -118,6 +118,9 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
   private protected override nint FocusWidget => _textView;
 
   /// <inheritdoc />
+  private protected override nint ColoredWidget => _textView;
+
+  /// <inheritdoc />
   protected override nint CreateWidget() {
     var scrolled = NativeMethods.gtk_scrolled_window_new(0, 0);
     _textView = NativeMethods.gtk_text_view_new();
@@ -555,8 +558,8 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
 
   /// <inheritdoc />
   /// <remarks>
-  /// Each paragraph keeps its indents as three tags over its characters: <c>li:</c> the left margin of every line
-  /// (<c>left-margin</c>, the indent plus the hanging indent), <c>fi:</c> the first line's offset from it
+  /// Each paragraph keeps its indents as three tags over its characters: <c>li:</c> the left margin
+  /// (<c>left-margin</c>, where the line furthest to the left starts), <c>fi:</c> the first line's offset from the others
   /// (<c>indent</c>, minus the hanging indent) and <c>ri:</c> the right margin (<c>right-margin</c>). An empty
   /// paragraph has no characters to hold them, as with the alignment.
   /// </remarks>
@@ -675,7 +678,8 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
 
   /// <summary>Tags a paragraph's characters with its indents, leaving out the ones that are zero.</summary>
   private void TagIndents(int start, int length, int indent, int hanging, int right) {
-    var left = indent + hanging;
+    // GTK puts the first line at the margin and, with a negative indent, the others to the right of it.
+    var left = hanging > 0 ? indent : indent + hanging;
     if (left != 0)
       this.SetTagged("li:" + left.ToString(CultureInfo.InvariantCulture), start, length, true);
     if (hanging != 0)
@@ -694,7 +698,7 @@ internal sealed partial class GtkRichTextBoxPeer : GtkControlPeer, IRichTextBoxP
         case ("right-margin", var pixels): right = pixels; break;
       }
 
-    return (left + first, -first, right);
+    return (first < 0 ? left : left + first, -first, right);
   }
 
   /// <summary>The GtkTextTag property and pixels an indent tag name stands for, or <see langword="null"/> for another tag.</summary>

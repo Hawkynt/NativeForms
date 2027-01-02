@@ -48,6 +48,27 @@ internal sealed class RichTextBoxCharFormatTests {
     => Assert.That(RtfSerializer.Parse(rtf).Paragraphs[0].Runs[0].FontFamily, Is.EqualTo(family));
 
   [Test]
+  public void The_default_font_can_be_spelled_out_for_a_native_reader() {
+    var document = new RichDocument();
+    document.Paragraphs.Add(new());
+    document.Paragraphs[0].Runs.Add(new("a"));
+    document.Paragraphs[0].Runs.Add(new("b", color: Color.Red, fontSize: 20, fontFamily: "Courier New"));
+
+    var runs = RtfSerializer.Parse(RtfSerializer.WithDefaultFont(RtfSerializer.Write(document), "Segoe UI", 9)).Paragraphs[0].Runs;
+
+    Assert.That(
+        runs.Select(r => (r.Text, r.FontFamily, r.FontSize, r.Color.ToArgb())),
+        Is.EqualTo(new[] { ("a", "Segoe UI", 9f, Color.Empty.ToArgb()), ("b", "Courier New", 20f, Color.Red.ToArgb()) }));
+  }
+
+  [Test]
+  public void A_document_that_names_its_default_font_keeps_it() {
+    const string rtf = @"{\rtf1\ansi\deff0{\fonttbl{\f0\fnil Arial;}}\pard x}";
+
+    Assert.That(RtfSerializer.WithDefaultFont(rtf, "Segoe UI", 9), Is.EqualTo(rtf));
+  }
+
+  [Test]
   public void Back_color_and_offset_round_trip_as_highlight_and_up_or_dn() {
     var document = new RichDocument();
     document.Paragraphs.Add(new());

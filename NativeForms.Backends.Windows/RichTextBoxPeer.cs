@@ -280,7 +280,7 @@ internal sealed unsafe partial class RichTextBoxPeer : TextBoxPeer, IRichTextBox
     return new(
         style,
         (mask & NativeMethods.CFM_SIZE) != 0 ? format.yHeight / 20f : 0f,
-        hasFace ? new string(format.szFaceName) : null,
+        hasFace && format.szFaceName[0] != 0 ? new string(format.szFaceName) : null,
         !hasFace,
         back,
         !hasBack,
@@ -484,7 +484,7 @@ internal sealed unsafe partial class RichTextBoxPeer : TextBoxPeer, IRichTextBox
       flags = NativeMethods.ST_SELECTION | NativeMethods.ST_KEEPUNDO,
       codepage = NativeMethods.CP_ACP,
     };
-    var payload = Encoding.Latin1.GetBytes(rtf + '\0');
+    var payload = this.Payload(rtf);
     _writing = true;
     try {
       fixed (byte* text = payload)
@@ -552,6 +552,12 @@ internal sealed unsafe partial class RichTextBoxPeer : TextBoxPeer, IRichTextBox
     return this.ToCoreIndex((int)NativeMethods.SendMessageW(Handle, NativeMethods.EM_CHARFROMPOS, 0, (nint)(&native)));
   }
 
+  /// <summary>The bytes the control reads: <paramref name="rtf"/> with the box's font as the default one, terminated.</summary>
+  private byte[] Payload(string rtf) {
+    var font = this.EffectiveFont;
+    return Encoding.Latin1.GetBytes(RtfSerializer.WithDefaultFont(rtf, font.Family, font.SizeInPoints) + '\0');
+  }
+
   /// <summary>Hands an RTF document to the live window.</summary>
   private void WriteRtf(string rtf) {
     // EM_SETTEXTEX rather than EM_STREAMIN. The stream faults on both wine and real Windows while
@@ -567,7 +573,7 @@ internal sealed unsafe partial class RichTextBoxPeer : TextBoxPeer, IRichTextBox
 
     // RTF is ASCII by construction — anything outside it is already escaped in the document — so the
     // ANSI code page round-trips it exactly, and the buffer needs the terminator the control reads to.
-    var payload = Encoding.Latin1.GetBytes(rtf + '\0');
+    var payload = this.Payload(rtf);
     fixed (byte* text = payload)
       NativeMethods.SendMessageW(Handle, NativeMethods.EM_SETTEXTEX, (nint)(&options), (nint)text);
   }
