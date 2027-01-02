@@ -422,7 +422,7 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
           view.Record(bound.Line, bound.Item, $"{bound.Source} → {result}", MigrationOutcome.Mapped);
     this.NeedsWpfTypes = this.Helpers.Values.Concat(this.Neighbours.Values).Any(static h => h.Contains("System.Windows", StringComparison.Ordinal))
       || views.Exists(static v => v.BindingStatements.Exists(static b => b.Code.Contains("System.Windows.", StringComparison.Ordinal)));
-    this.NeedsWpfCommands = this.Helpers.Values.Any(WpfCommands.AreUsedIn)
+    this.NeedsWpfCommands = this.Helpers.Values.Concat(this.Neighbours.Values).Any(WpfCommands.AreUsedIn)
       || views.Exists(v => WpfCommands.AreUsedIn(this.Source(v)) || v.BindingStatements.Exists(static b => WpfCommands.AreUsedIn(b.Code)));
   }
 
