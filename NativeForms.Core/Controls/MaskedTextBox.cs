@@ -21,7 +21,7 @@ public enum MaskedTextResultHint {
 }
 
 /// <summary>Describes a rejected <see cref="MaskedTextBox"/> input; see <see cref="MaskedTextBox.MaskInputRejected"/>.</summary>
-public sealed class MaskInputRejectedEventArgs(int position, MaskedTextResultHint rejectionHint) : EventArgs {
+public class MaskInputRejectedEventArgs(int position, MaskedTextResultHint rejectionHint) : EventArgs {
   /// <summary>The mask position the rejection happened at.</summary>
   public int Position { get; } = position;
 
@@ -31,7 +31,7 @@ public sealed class MaskInputRejectedEventArgs(int position, MaskedTextResultHin
 
 /// <summary>The outcome of parsing a <see cref="MaskedTextBox"/>'s text as its <see cref="MaskedTextBox.ValidatingType"/>;
 /// see <see cref="MaskedTextBox.TypeValidationCompleted"/>.</summary>
-public sealed class TypeValidationEventArgs(Type? validatingType, bool isValidInput, object? returnValue, string message) : EventArgs {
+public class TypeValidationEventArgs(Type? validatingType, bool isValidInput, object? returnValue, string message) : EventArgs {
   /// <summary>The type the text was parsed as.</summary>
   public Type? ValidatingType { get; } = validatingType;
 

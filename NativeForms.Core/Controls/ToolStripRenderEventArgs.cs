@@ -76,7 +76,7 @@ public partial class ToolStripRenderEventArgs : EventArgs {
 }
 
 /// <summary>What a <see cref="ToolStripRenderer"/> paints a strip's grip with.</summary>
-public sealed partial class ToolStripGripRenderEventArgs : ToolStripRenderEventArgs {
+public partial class ToolStripGripRenderEventArgs : ToolStripRenderEventArgs {
   internal ToolStripGripRenderEventArgs() { }
 
   /// <summary>Arguments for painting the grip of <paramref name="toolStrip"/>.</summary>
@@ -146,7 +146,7 @@ public partial class ToolStripItemRenderEventArgs : EventArgs {
 }
 
 /// <summary>What a <see cref="ToolStripRenderer"/> paints an item's caption with.</summary>
-public sealed partial class ToolStripItemTextRenderEventArgs : ToolStripItemRenderEventArgs {
+public partial class ToolStripItemTextRenderEventArgs : ToolStripItemRenderEventArgs {
   internal ToolStripItemTextRenderEventArgs() { }
 
   /// <summary>Arguments for painting <paramref name="text"/> of <paramref name="item"/> in
@@ -215,7 +215,7 @@ public sealed partial class ToolStripItemTextRenderEventArgs : ToolStripItemRend
 }
 
 /// <summary>What a <see cref="ToolStripRenderer"/> paints an item's image with.</summary>
-public sealed partial class ToolStripItemImageRenderEventArgs : ToolStripItemRenderEventArgs {
+public partial class ToolStripItemImageRenderEventArgs : ToolStripItemRenderEventArgs {
   internal ToolStripItemImageRenderEventArgs() { }
 
   /// <summary>Arguments for painting <paramref name="item"/>'s own <see cref="ToolStripItem.Image"/> in <paramref name="imageRectangle"/>.</summary>
@@ -237,7 +237,7 @@ public sealed partial class ToolStripItemImageRenderEventArgs : ToolStripItemRen
 }
 
 /// <summary>What a <see cref="ToolStripRenderer"/> paints a separator with.</summary>
-public sealed partial class ToolStripSeparatorRenderEventArgs : ToolStripItemRenderEventArgs {
+public partial class ToolStripSeparatorRenderEventArgs : ToolStripItemRenderEventArgs {
   internal ToolStripSeparatorRenderEventArgs() { }
 
   /// <summary>Arguments for painting <paramref name="separator"/>, its line running vertically when <paramref name="vertical"/>.</summary>
@@ -248,7 +248,7 @@ public sealed partial class ToolStripSeparatorRenderEventArgs : ToolStripItemRen
 }
 
 /// <summary>What a <see cref="ToolStripRenderer"/> paints a drop-down arrow with.</summary>
-public sealed partial class ToolStripArrowRenderEventArgs : ToolStripItemRenderEventArgs {
+public partial class ToolStripArrowRenderEventArgs : ToolStripItemRenderEventArgs {
   internal ToolStripArrowRenderEventArgs() { }
 
   /// <summary>Arguments for painting an arrow for <paramref name="toolStripItem"/> in <paramref name="arrowRectangle"/>.</summary>

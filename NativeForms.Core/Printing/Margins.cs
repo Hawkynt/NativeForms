@@ -6,7 +6,7 @@ namespace Hawkynt.NativeForms.Printing;
 /// The four margins of a printed page, in hundredths of an inch as in <c>System.Drawing.Printing.Margins</c>.
 /// A fresh instance has one inch (100) on every side.
 /// </summary>
-public sealed partial class Margins : IEquatable<Margins> {
+public partial class Margins : IEquatable<Margins> {
   private int _left, _right, _top, _bottom;
 
   /// <summary>One-inch margins.</summary>

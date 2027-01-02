@@ -84,7 +84,7 @@ public enum DropImageType {
 /// by setting <see cref="Effect"/> — leaving it <see cref="DragDropEffects.None"/> refuses the drop — and may
 /// describe the drop with <see cref="DropImageType"/>, <see cref="Message"/> and <see cref="MessageReplacementToken"/>.
 /// </summary>
-public sealed class DragEventArgs : EventArgs {
+public class DragEventArgs : EventArgs {
   /// <summary>Describes a drag of <paramref name="data"/> at the screen point (<paramref name="x"/>, <paramref name="y"/>).</summary>
   public DragEventArgs(object data, DragDropEffects allowedEffect, int x, int y)
       : this(data, 0, x, y, allowedEffect, DragDropEffects.None, DropDescription.None) { }
@@ -194,7 +194,7 @@ public enum DragAction {
 /// the effect the target under the pointer would have, whether the platform's own drag cursors show it, and the image
 /// that follows the pointer once the drag leaves the application (#764).
 /// </summary>
-public sealed class GiveFeedbackEventArgs : EventArgs {
+public class GiveFeedbackEventArgs : EventArgs {
   /// <summary>Feedback for <paramref name="effect"/> without a drag image.</summary>
   public GiveFeedbackEventArgs(DragDropEffects effect, bool useDefaultCursors) : this(effect, useDefaultCursors, null, Point.Empty, false) { }
 
@@ -242,7 +242,7 @@ internal readonly record struct DragImage(IImage? Image, Point CursorOffset, boo
 /// <summary>
 /// Asks the source of a drag whether to go on, matching <c>System.Windows.Forms.QueryContinueDragEventArgs</c>.
 /// </summary>
-public sealed class QueryContinueDragEventArgs(int keyState, bool escapePressed, DragAction action) : EventArgs {
+public class QueryContinueDragEventArgs(int keyState, bool escapePressed, DragAction action) : EventArgs {
   /// <summary>
   /// The buttons and keys held, as Windows Forms combines them: 1 left button, 2 right button, 4 Shift,
   /// 8 Ctrl, 16 middle button, 32 Alt.

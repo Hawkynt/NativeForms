@@ -4,7 +4,7 @@ namespace Hawkynt.NativeForms;
 /// Identifies the cell a <see cref="DataGridView"/> click event refers to. Row indices refer to
 /// <see cref="DataGridView.Items"/> (the model order), so they stay stable while the grid is sorted.
 /// </summary>
-public sealed class DataGridViewCellEventArgs(int rowIndex, int columnIndex, int contentIndex = -1) : EventArgs {
+public class DataGridViewCellEventArgs(int rowIndex, int columnIndex, int contentIndex = -1) : EventArgs {
   /// <summary>The row's index into <see cref="DataGridView.Items"/>.</summary>
   public int RowIndex { get; } = rowIndex;
 

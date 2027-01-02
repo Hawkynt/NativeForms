@@ -59,7 +59,7 @@ public sealed class ChartPointEventArgs(ChartSeries series, int seriesIndex, int
 }
 
 /// <summary>The text of a tip that is about to show for what the pointer rests on; <see cref="Text"/> may change it.</summary>
-public sealed class ChartToolTipEventArgs(int x, int y, string text, ChartHitTestResult result) : EventArgs {
+public class ChartToolTipEventArgs(int x, int y, string text, ChartHitTestResult result) : EventArgs {
   /// <summary>Where the pointer is, from the left of the chart.</summary>
   public int X { get; } = x;
 

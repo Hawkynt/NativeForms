@@ -8,7 +8,7 @@ namespace Hawkynt.NativeForms.Printing;
 /// (<see cref="Kind"/> <see cref="PrinterResolutionKind.High"/> to <see cref="PrinterResolutionKind.Draft"/>), or
 /// <see cref="X"/> by <see cref="Y"/> dots per inch (<see cref="PrinterResolutionKind.Custom"/>).
 /// </summary>
-public sealed class PrinterResolution {
+public class PrinterResolution {
   private PrinterResolutionKind _kind = PrinterResolutionKind.Custom;
 
   /// <summary>A custom resolution of 0 by 0 dots per inch.</summary>

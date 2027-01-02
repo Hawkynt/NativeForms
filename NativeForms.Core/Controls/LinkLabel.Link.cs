@@ -9,7 +9,7 @@ public partial class LinkLabel {
   /// <see cref="Length"/>, in text elements), the data it stands for, and its own enabled and visited
   /// state. The counterpart of <c>System.Windows.Forms.LinkLabel.Link</c>.
   /// </summary>
-  public sealed partial class Link {
+  public partial class Link {
     private int _start;
     private int _length;
     private bool _enabled = true;
