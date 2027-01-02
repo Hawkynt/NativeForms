@@ -273,12 +273,12 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
         edges of `DrawRoundedRectangle` cover exactly the outermost pixels, read back from Cairo, GDI and CoreGraphics
         (`FramePixelTests`). Owner-drawn frames, faces and rings are therefore drawn over the full `Width` × `Height`,
         so no column or row of background shows beyond them (`OwnerDrawnFrameTests` paints every owner-drawn control).
+        The compatibility package's `Graphics.DrawRectangle` centres a wide pen on the outline as GDI+ does
   - [x] The underline and the strikeout of a font are drawn on every backend, each alone and both together, in painted
         text and on the native widgets (#1245). On GTK they are Pango attributes (`GtkFontLines`): labels with and without
         a mnemonic, captions of buttons, check boxes, radio buttons and group boxes, links, text boxes, lists and combo
         boxes keep them when the text changes and lose them with the next plain font. Repainting allocates nothing, with
         or without lines (`NativeBitmapSurfaceTests`; `GtkFontLineTests` on a display).
-        The compatibility package's `Graphics.DrawRectangle` centres a wide pen on the outline as GDI+ does
 - [x] Colour emoji in any control's `Text`, on both rendering paths and both platforms. GTK gets it for
       free (`pango_cairo_show_layout` is colour-glyph-capable and picks up the system emoji font). On Win32
       the native widgets get it from the OS, and the owner-drawn path diverts the strings that need it to
@@ -797,7 +797,8 @@ strategy (may differ per platform; note exceptions inline).
       `DataGridView` 240×150, `PropertyGrid` 130×130, `WebView` 250×250 (WinForms' `WebBrowser`). Font-derived
       WinForms heights are their Segoe UI 9 pt values. A GTK button drops the theme's vertical padding and
       minimum size and keeps two pixels of horizontal padding, so the caption of a default 75×23 button fits
-      as in WinForms rather than being elided or cut (#621, `GtkNativeSizingTests`). A container that still has only its default size counts
+      as in WinForms rather than being elided or cut (#621, `GtkNativeSizingTests`); a caption too long for its button
+      ends in an ellipsis, also after its text, image or image position changes (#1247, `GtkButtonCaptionTests`). A container that still has only its default size counts
       as not sized yet, as 0×0 did before, and so does everything inside it: its first size (a designer `Size`
       after the `Controls.Add` calls, a dock, a default-sized tab control sizing its pages and later being
       docked) moves no anchored child, and a size assigned equal to the default starts the anchor baseline; a `SplitterDistance` set before the form sizes a split container is clamped
@@ -6242,5 +6243,7 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] `KeyBinding` and `MouseBinding` on any element; `InputGestureText` is only shown where the keys are bound elsewhere
   - [x] `CommandBinding` with `Executed` and `CanExecute`; the code-behind keeps WPF's names for commands, keys and `CommandManager`
   - [x] what is not converted is reported with line and reason
+- [x] The code of a view by its `x:Class`, in files of any name and number; other types beside it are compiled or reported
+      (#1251), specified in `docs/designer.md` ("Opening WPF, WinUI, MAUI and WebForms views") (`CodeBehindImportTests`).
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.

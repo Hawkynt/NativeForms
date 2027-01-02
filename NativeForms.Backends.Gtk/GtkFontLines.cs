@@ -35,20 +35,9 @@ internal static class GtkFontLines {
   }
 
   /// <summary>Gives the label inside <paramref name="widget"/>, or the widget itself when it is one, the style's lines.</summary>
-  /// <remarks>A button with an image keeps its label some containers further in.</remarks>
   internal static void ApplyToCaption(nint widget, FontStyle style) {
-    if (NativeMethods.IsLabel(widget)) {
-      NativeMethods.gtk_label_set_attributes(widget, AttributesFor(style));
-      return;
-    }
-
-    if (!NativeMethods.IsContainer(widget))
-      return;
-
-    var children = NativeMethods.gtk_container_get_children(widget);
-    for (uint i = 0; NativeMethods.g_list_nth_data(children, i) is var child and not 0; ++i)
-      ApplyToCaption(child, style);
-    NativeMethods.g_list_free(children);
+    if (NativeMethods.LabelIn(widget) is var label and not 0)
+      NativeMethods.gtk_label_set_attributes(label, AttributesFor(style));
   }
 
   /// <summary>Gives the text cells of a tree view's column or a combo box the style's lines.</summary>
