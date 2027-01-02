@@ -23,6 +23,7 @@ public sealed class GtkRichTextBoxIndentTests {
     public int[] RtfIndents = [];
     public int[] RtfHanging = [];
     public (int, int, int) Reloaded;
+    public (int First, int Next) Lines;
   }
 
   [OneTimeSetUp]
@@ -65,6 +66,15 @@ public sealed class GtkRichTextBoxIndentTests {
         rich.Rtf = rich.Rtf;
         rich.Select(8, 0);
         observations.Reloaded = (rich.SelectionIndent, rich.SelectionHangingIndent, rich.SelectionRightIndent);
+
+        rich.Text = "plain\n" + string.Concat(Enumerable.Repeat("words ", 30));
+        rich.Select(8, 0);
+        rich.SelectionIndent = 20;
+        rich.SelectionHangingIndent = 15;
+        Application.DoEvents();
+        var plain = rich.GetPositionFromCharIndex(0).X;
+        var next = Enumerable.Range(7, 150).First(i => rich.GetLineFromCharIndex(i) > rich.GetLineFromCharIndex(6));
+        observations.Lines = (rich.GetPositionFromCharIndex(6).X - plain, rich.GetPositionFromCharIndex(next).X - plain);
       } catch (Exception exception) {
         observations.Failure = exception.ToString();
       } finally {
@@ -104,6 +114,10 @@ public sealed class GtkRichTextBoxIndentTests {
       Assert.That(observed.First, Is.EqualTo((0, 0, 0)), "the other paragraphs keep none");
     });
   }
+
+  /// <summary>A negative <c>indent</c> of GTK moves the other lines to the right and leaves the first at the margin.</summary>
+  [Test]
+  public void A_hanging_indent_moves_only_the_lines_after_the_first() => Assert.That(Result().Lines, Is.EqualTo((20, 35)));
 
   [Test]
   public void The_indents_travel_through_the_RTF() {
