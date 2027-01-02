@@ -520,6 +520,9 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
       `onError` callback done; full `INotifyDataErrorInfo` + built-in control error visuals
       deliberately out (display is the app's callback)
 - [x] Binding to nested paths via chained typed selectors (`BindingPath.Chain`, re-subscribes on middle-object swap; one-way).
+- [x] Binding along a path of any length from the data context, another object or another control, both ways, with the update on each
+      change, on validation or on demand (`BindPath`, `PathBindingTests`, #484); `SetDataSource(source, selectFirst)`, and the selection stays on
+      its item when an `ObservableCollection<T>` changes.
 
 ---
 
@@ -6211,5 +6214,17 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] the report has each setter, trigger and resource that is not converted once, and what became of the styles
   - [x] a named resource stays one place to edit (#1192): a constant in `AppResources`, which elements and styles refer to, one
         constant to another where a brush takes its colour from a resource; the report has each that is written out as well
+- [ ] The data bindings of WPF (#484), specified in `docs/designer.md` ("WPF data bindings"), tested by `WpfBindingImportTests`, which
+      compiles and runs the converted window:
+  - [x] the type of a data context from the markup, the code or `d:DataContext`; paths of any length, each name checked
+  - [x] `Mode`, `UpdateSourceTrigger`, `StringFormat`, `FallbackValue`, `TargetNullValue`, `Converter` with parameter and culture
+  - [x] `ElementName`, `RelativeSource` (`Self`, `FindAncestor`), `Source` with a resource or `{x:Static}`
+  - [x] `ItemsSource`, `DisplayMemberPath`, `SelectedValuePath` and the selection of a `ListBox` and a `ComboBox`
+  - [x] converters of the project run as they are; a binding that cannot be converted is reported with line, path and type
+  - [ ] `MultiBinding`, `PriorityBinding`
+  - [ ] `ValidationRules`, `IDataErrorInfo`, `INotifyDataErrorInfo` by `ErrorProvider`
+  - [ ] rows of a `DataGrid` and a `GridView`; `CollectionViewSource` and the current item of a collection
+  - [ ] bindings of menu and bar items, and in styles
+  - [ ] view models of `CommunityToolkit.Mvvm` with generated properties
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.

@@ -31,7 +31,8 @@ internal sealed partial class ViewCode {
           if (member.Name is "System" or "Hawkynt") {
             if (!ns.IsGlobalNamespace)
               shadows[member.Name] = "global::" + member.Name;
-          } else if ((compilation.GetTypeByMetadataName("System.Drawing." + member.Name) ?? compilation.GetTypeByMetadataName("Hawkynt.NativeForms." + member.Name)) is { } type)
+          } else if ((compilation.GetTypeByMetadataName("System.Drawing." + member.Name) ?? compilation.GetTypeByMetadataName("Hawkynt.NativeForms." + member.Name)
+              ?? compilation.GetTypeByMetadataName("Hawkynt.NativeForms.ComponentModel." + member.Name)) is { } type)
             shadows[member.Name] = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
       }
     }

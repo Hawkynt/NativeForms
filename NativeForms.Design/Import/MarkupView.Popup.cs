@@ -15,6 +15,7 @@ internal sealed partial class MarkupView {
       return false;
 
     _popups.Add((child, parent));
+    _popupScopes[child] = _scope;
     return true;
   }
 
@@ -24,6 +25,7 @@ internal sealed partial class MarkupView {
   }
 
   private void EmitPopup(ViewElement element, string parent) {
+    _scope = _popupScopes[element];
     var name = this.Declare(element, "Popup");
     var target = "this." + name;
     this.Record(element.Line, name, "Popup → Popup", MigrationOutcome.Mapped);

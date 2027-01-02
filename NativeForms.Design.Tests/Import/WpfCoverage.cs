@@ -103,7 +103,7 @@ internal sealed class WpfCoverage(WpfMapping mapping, WpfReference reference) {
     this.Table(text, samples.Rows.Where(static r => r is { Dialect: "WPF", Kind: "element" }), 60, r => reference.Find(r.Name) is { } type && this.Of(type) == State.Missing ? mapping.AreaOf(type.Bases) : null);
     text.Append("\n### WPF markup extensions that are not mapped\n\n| | extension | files | uses | issue |\n|---:|---|---:|---:|---|\n");
     this.Table(text, samples.Rows.Where(static r => r is { Dialect: "WPF", Kind: "extension" }), 60, r => reference.Find(r.Name) is { } type && this.Of(type) == State.Missing ? mapping.AreaOf(type.Bases) : null);
-    text.Append("\n### WPF members that are not mapped, or only partly\n\nAn attribute with a binding or resource counts for the member; that one is converted for a literal value only.\n\n| | member | files | uses | issue |\n|---:|---|---:|---:|---|\n");
+    text.Append("\n### WPF members that are not mapped, or only partly\n\nAn attribute with a binding or resource counts for the member. designer.md says which bindings are converted (#484).\n\n| | member | files | uses | issue |\n|---:|---|---:|---:|---|\n");
     this.Table(text, samples.Rows.Where(static r => r is { Dialect: "WPF", Kind: "member" }).Select(r => r with { Name = this.IsPartial(r.Name) ? r.Name + " (partly)" : r.Name }), 100, r => {
       var (owner, name) = this.Member(r.Name.Split(' ')[0]);
       return this.Of(owner, name) is State.Missing or State.Partial ? mapping.AreaOf(owner.Bases, name) : null;

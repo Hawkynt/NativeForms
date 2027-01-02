@@ -35,6 +35,8 @@ internal sealed partial class ProjectConversion {
         view.Record(line, "ResourceDictionary", $"The views have what they take from it: named values as constants of {resources.Constants!.Name}, the rest as plain ones. The file stays as it is.", MigrationOutcome.Adjusted);
       else
         view.Record(line, "ResourceDictionary", "Kept as original markup: no view and not the application merges it.");
+    var bindings = new ViewBindings(_root, resources);
+    bindings.Resolve(views, files.Where(static f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).Select(f => Path.GetRelativePath(_root, f)), token);
     var constants = resources.Constants!;
     constants.Report(_report);
     if (constants.Any)
@@ -58,7 +60,8 @@ internal sealed partial class ProjectConversion {
     if (Path.Exists(folder))
       throw new IOException($"The generated view folder already exists in {_project}.");
     Directory.CreateDirectory(folder);
-    var code = new ViewCode(_root, _report, constants);
+    var hasUsings = _xml.Descendants("ImplicitUsings").Any(static e => e.Value.Trim().ToLowerInvariant() is "enable" or "true");
+    var code = new ViewCode(_root, _report, bindings, hasUsings, constants);
     foreach (var view in views) {
       view.AddPageLinks(views);
       code.Read(view);
@@ -77,6 +80,10 @@ internal sealed partial class ProjectConversion {
       Write(designer, code.Designer(view), hand);
       forms.Add(Path.GetRelativePath(_root, Path.Combine(folder, designer)));
     }
+    if (bindings.SharedSource is { } shared)
+      Write(ViewBindings.SharedClass + ".cs", shared);
+    if (code.NeedsWpfTypes)
+      Write("WpfTypes.cs", ViewBindings.WpfTypes);
     if (constants.Any)
       Write(constants.Name + ".cs", code.Constants());
     foreach (var file in code.Helpers.Keys)
@@ -85,6 +92,9 @@ internal sealed partial class ProjectConversion {
     this.AddPackageForView("Hawkynt.NativeForms");
     _properties.Add(new XElement("TargetFramework", "net10.0"), new XElement(Marker, true),
       new XElement("EnableDefaultItems", false), new XElement("ImplicitUsings", "enable"));
+    // The code was written without them where the project did not ask for them: Timer is in two of these namespaces.
+    if (!hasUsings)
+      _items.Add(ViewCode.LaterUsings.Select(static n => new XElement("Using", new XAttribute("Remove", n))));
     if (!main.UserControl) {
       _properties.Add(new XElement("OutputType", "WinExe"), new XElement("StartupObject", "NativeFormsStartup"));
       this.AddPackageForView("Hawkynt.NativeForms.Backends.Windows");
@@ -182,7 +192,13 @@ internal sealed class UnreadableViewException(MigrationItem item) : Exception(it
 
 /// <summary>Check candidates together so handlers can use other methods, fields and helper files.
 /// An unsupported member stays in its original file with a report entry at its original line.</summary>
-internal sealed partial class ViewCode(string root, MigrationReport report, ViewConstants constants) {
+internal sealed partial class ViewCode(string root, MigrationReport report, ViewBindings bindings, bool hasUsings, ViewConstants constants) {
+  /// <summary>Two more usings of the SDK, which a converted project only has when the original asked for the SDK's.</summary>
+  internal static readonly string[] LaterUsings = ["System.Net.Http", "System.Threading"];
+
+  /// <summary>The usings every converted project has.</summary>
+  internal const string Imports = "global using System; global using System.Linq; global using System.Collections.Generic; global using System.Threading.Tasks; global using System.IO;";
+  private const string _notifies = "PropertyChanged";
   private sealed record Member(string File, int Line, string Name, string Source);
   private readonly Dictionary<MarkupView, List<Member>> _members = [];
   internal readonly Dictionary<string, string> Helpers = new(ProjectImporter.Paths);
@@ -202,8 +218,13 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
       return;
     foreach (var member in type.Members) {
       var line = member.GetLocation().GetLineSpan().StartLinePosition.Line + 1;
-      var name = member is MethodDeclarationSyntax m ? m.Identifier.ValueText : member.Kind().ToString();
-      if (member is not (MethodDeclarationSyntax or FieldDeclarationSyntax or PropertyDeclarationSyntax or ConstructorDeclarationSyntax)
+      var name = member switch {
+        MethodDeclarationSyntax m => m.Identifier.ValueText,
+        // A view that is its own view model tells its bindings what changed.
+        EventFieldDeclarationSyntax { Declaration.Variables: [{ Identifier.ValueText: _notifies }] } when type.BaseList?.Types.Any(static b => b.Type.ToString().Split('.')[^1] == "INotifyPropertyChanged") == true => _notifies,
+        _ => member.Kind().ToString(),
+      };
+      if (name != _notifies && member is not (MethodDeclarationSyntax or FieldDeclarationSyntax or PropertyDeclarationSyntax or ConstructorDeclarationSyntax)
           || member is ConstructorDeclarationSyntax ctor && (ctor.ParameterList.Parameters.Count > 0 || ctor.Identifier.ValueText != view.ClassName
               || !ctor.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(call => call.Expression.ToString() is "InitializeComponent" or "this.InitializeComponent"))
           || member.ContainsDiagnostics || member.ContainsDirectives || name == "InitializeComponent") {
@@ -235,13 +256,14 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
   internal string Source(MarkupView view) {
     var members = _members[view];
     var ctor = members.Any(m => m.Name == "ConstructorDeclaration") ? "" : $"  public {view.ClassName}() {{ InitializeComponent(); }}";
+    var notifies = members.Exists(static m => m.Name == _notifies);
     return $$"""
-      using System;
+      using System;{{(notifies ? "\nusing System.ComponentModel;\nusing System.Runtime.CompilerServices;" : "")}}
       using Hawkynt.NativeForms;
 
       namespace {{view.Namespace}};
 
-      public partial class {{view.ClassName}} : {{this.InFull(view, "Hawkynt")}}.NativeForms.{{(view.UserControl ? "UserControl" : "Form")}} {
+      public partial class {{view.ClassName}} : {{this.InFull(view, "Hawkynt")}}.NativeForms.{{(view.UserControl ? "UserControl" : "Form")}}{{(notifies ? ", INotifyPropertyChanged" : "")}} {
       {{ctor}}
       {{string.Join("\n\n", members.Select(m => "  " + m.Source))}}
       {{string.Join("\n", view.Links.Select(l => $"  private void {l.Button}_Click(object sender, EventArgs e) => new global::{l.Destination.Namespace}.{l.Destination.ClassName}().Show();"))}}
@@ -263,10 +285,13 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
           view.Events.Remove(hook);
         }
     MetadataReference[] references = [..WinFormsConverter.Platform.Value, MetadataReference.CreateFromFile(typeof(Control).Assembly.Location)];
-    var imports = CSharpSyntaxTree.ParseText("global using System; global using System.Linq; global using System.Collections.Generic; global using System.Threading.Tasks; global using System.IO;");
+    SyntaxTree[] common = [CSharpSyntaxTree.ParseText(Imports + (hasUsings ? string.Concat(LaterUsings.Select(static n => $" global using {n};")) : "")), CSharpSyntaxTree.ParseText(ViewBindings.WpfTypes)];
     for (;;) {
       token.ThrowIfCancellationRequested();
-      var trees = new List<SyntaxTree> { imports };
+      var trees = new List<SyntaxTree>(common);
+      var shared = bindings.SharedSource is { } source ? CSharpSyntaxTree.ParseText(source, cancellationToken: token) : null;
+      if (shared is not null)
+        trees.Add(shared);
       var owners = new Dictionary<SyntaxTree, (MarkupView View, bool Designer)>();
       foreach (var view in views) {
         foreach (var designer in new[] { false, true }) {
@@ -290,6 +315,13 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
           changed = true;
           continue;
         }
+        if (tree == shared) {
+          // Without the type of an object, what reads from it goes in the next round.
+          foreach (var error in group)
+            if (tree.GetRoot(token).FindNode(error.Location.SourceSpan).FirstAncestorOrSelf<VariableDeclarationSyntax>()?.Variables[0].Identifier.ValueText is { } field)
+              changed |= bindings.Shared.RemoveAll(f => f.Name == field) > 0;
+          continue;
+        }
         if (!owners.TryGetValue(tree, out var owner))
           continue;
         var view = owner.View;
@@ -299,9 +331,21 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
         // The synthesized constructor precedes original declarations. Navigation handlers follow them.
         var skip = list.Any(m => m.Name == "ConstructorDeclaration") ? 0 : 1;
         var members = list.ToArray();
+        var dropped = new HashSet<int>();
         foreach (var error in group) {
           var node = syntax.FindNode(error.Location.SourceSpan);
           if (owner.Designer) {
+            if (Bound(node) is { } index) {
+              if (dropped.Add(index))
+                this.Recreate(view, view.BindingStatements[index], error.GetMessage());
+              continue;
+            }
+
+            if (node.FirstAncestorOrSelf<FieldDeclarationSyntax>()?.Declaration.Variables[0].Identifier.ValueText is { } lost && view.ResourceFields.RemoveAll(f => f.Name == lost) > 0) {
+              changed = true;
+              continue;
+            }
+
             var assignment = node.AncestorsAndSelf().OfType<AssignmentExpressionSyntax>().FirstOrDefault();
             var hook = view.Events.FindIndex(e => assignment?.Right.ToString() == "this." + e.Method && assignment.Left.ToString() == e.Target + "." + e.Event);
             if (hook >= 0) {
@@ -316,9 +360,32 @@ internal sealed partial class ViewCode(string root, MigrationReport report, View
             changed = true;
           }
         }
+
+        foreach (var index in dropped.OrderDescending())
+          view.BindingStatements.RemoveAt(index);
+        changed |= dropped.Count > 0;
+
+        // The statements of the bindings are the last ones.
+        int? Bound(SyntaxNode node)
+          => node.AncestorsAndSelf().OfType<StatementSyntax>().LastOrDefault(static s => s is not BlockSyntax) is { Parent: BlockSyntax block } statement
+            && block.Statements.IndexOf(statement) - (block.Statements.Count - view.BindingStatements.Count) is >= 0 and var at && block.Parent is MethodDeclarationSyntax { Identifier.ValueText: "InitializeComponent" } ? at : null;
       }
       if (!changed)
         break;
     }
+
+    foreach (var view in views)
+      foreach (var bound in view.BindingStatements)
+        if (bound.Result is { } result)
+          view.Record(bound.Line, bound.Item, $"{bound.Source} → {result}", MigrationOutcome.Mapped);
+    this.NeedsWpfTypes = this.Helpers.Values.Any(static h => h.Contains("System.Windows", StringComparison.Ordinal))
+      || views.Exists(static v => v.BindingStatements.Exists(static b => b.Code.Contains("System.Windows.", StringComparison.Ordinal)));
   }
+
+  /// <summary>Whether the kept code uses <see cref="ViewBindings.WpfTypes"/>.</summary>
+  internal bool NeedsWpfTypes { get; private set; }
+
+  /// <summary>Reports a binding whose code does not compile.</summary>
+  private void Recreate(MarkupView view, BindingStatement statement, string why)
+    => view.Record(statement.Line, statement.Item, $"Recreate the binding, resource or expression {statement.Source}. {why}");
 }
