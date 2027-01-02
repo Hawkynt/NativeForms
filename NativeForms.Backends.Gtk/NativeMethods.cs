@@ -651,6 +651,22 @@ internal static partial class NativeMethods {
   [LibraryImport(Gtk, StringMarshalling = StringMarshalling.Utf8)]
   internal static partial void gtk_label_set_text_with_mnemonic(nint label, string str);
 
+  /// <summary>Sets Pango attributes over the label's text, which later texts keep; 0 clears them. The label takes its own reference.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_label_set_attributes(nint label, nint attributes);
+
+  /// <summary>The same for the text of an entry.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial void gtk_entry_set_attributes(nint entry, nint attributes);
+
+  /// <summary>The tree view's column at the index (owned by the view).</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_tree_view_get_column(nint treeView, int index);
+
+  /// <summary>The cell renderers of a tree view's column or a combo box; the caller frees the list, not the cells.</summary>
+  [LibraryImport(Gtk)]
+  internal static partial nint gtk_cell_layout_get_cells(nint cellLayout);
+
   /// <summary>Sets the horizontal alignment of a label's text (0 = left, 0.5 = center, 1 = right).</summary>
   [LibraryImport(Gtk)]
   internal static partial void gtk_label_set_xalign(nint label, float xalign);

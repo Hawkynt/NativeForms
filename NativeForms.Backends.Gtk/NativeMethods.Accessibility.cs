@@ -63,6 +63,10 @@ internal static unsafe partial class NativeMethods {
   [LibraryImport(GLib)]
   internal static partial void g_list_free(nint list);
 
+  /// <summary>The data of the list's element at the index; 0 past its end.</summary>
+  [LibraryImport(GLib)]
+  internal static partial nint g_list_nth_data(nint list, uint n);
+
   [LibraryImport(Gtk)]
   internal static partial nint gtk_container_get_children(nint container);
 

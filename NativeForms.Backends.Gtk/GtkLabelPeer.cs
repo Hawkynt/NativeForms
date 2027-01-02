@@ -33,6 +33,9 @@ internal sealed partial class GtkLabelPeer : GtkControlPeer, ILabelPeer {
   }
 
   /// <inheritdoc />
+  private protected override void ApplyFontLines(FontStyle style) => GtkFontLines.ApplyToCaption(_widget, style);
+
+  /// <inheritdoc />
   protected override void OnWidgetRealized() {
     if (_widgetIsImage)
       return;

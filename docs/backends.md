@@ -786,9 +786,11 @@ put it.
 Underline and strikeout are drawn rather than attributed. CoreText has an attribute for the first and
 none at all for the second — strikethrough is AppKit's — so one of the two had to be a rule drawn by
 hand and both are, which is what makes them share a thickness, a colour and a length. The metrics come
-off the family, so the underline sits where that family's designer put it. This is more than the Cairo
-backend does, which carries only weight and slant into Pango, and matches GDI, which gets all four out
-of one `HFONT`.
+off the family, so the underline sits where that family's designer put it. It matches GDI, which gets
+weight, slant and both lines out of one `HFONT`, and GTK, where Pango keeps weight and slant in the font
+description and the two lines as attributes of the text: `GtkFontLines` holds one attribute list per
+combination for painted text, labels, captions and single-line text boxes, and sets the same two
+properties on the cells of the native lists and on a tag over the text of a multi-line box.
 
 Fonts and their attribute dictionaries are cached for the process lifetime, one per face, because §4
 forbids per-frame allocation on the paint path and a repaint asks for the font it asked for last time.

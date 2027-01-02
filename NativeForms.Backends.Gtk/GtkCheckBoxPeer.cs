@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Hawkynt.NativeForms.Backends;
+using Hawkynt.NativeForms.Drawing;
 
 namespace Hawkynt.NativeForms.Backends.Gtk;
 
@@ -78,6 +79,9 @@ internal sealed partial class GtkCheckBoxPeer : GtkControlPeer, ICheckBoxPeer {
     NativeMethods.gtk_toggle_button_set_active(_widget, state is CheckState.Unchecked ? 0 : 1);
     NativeMethods.gtk_toggle_button_set_inconsistent(_widget, state is CheckState.Indeterminate ? 1 : 0);
   }
+
+  /// <inheritdoc />
+  private protected override void ApplyFontLines(FontStyle style) => GtkFontLines.ApplyToCaption(_widget, style);
 
   /// <inheritdoc />
   protected override void OnWidgetRealized() {

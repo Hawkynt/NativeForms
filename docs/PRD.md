@@ -273,6 +273,11 @@ realization, `Rectangle`/`Point`/`Size` value types for geometry, and no reflect
         edges of `DrawRoundedRectangle` cover exactly the outermost pixels, read back from Cairo, GDI and CoreGraphics
         (`FramePixelTests`). Owner-drawn frames, faces and rings are therefore drawn over the full `Width` × `Height`,
         so no column or row of background shows beyond them (`OwnerDrawnFrameTests` paints every owner-drawn control).
+  - [x] The underline and the strikeout of a font are drawn on every backend, each alone and both together, in painted
+        text and on the native widgets (#1245). On GTK they are Pango attributes (`GtkFontLines`): labels with and without
+        a mnemonic, captions of buttons, check boxes, radio buttons and group boxes, links, text boxes, lists and combo
+        boxes keep them when the text changes and lose them with the next plain font. Repainting allocates nothing, with
+        or without lines (`NativeBitmapSurfaceTests`; `GtkFontLineTests` on a display).
         The compatibility package's `Graphics.DrawRectangle` centres a wide pen on the outline as GDI+ does
 - [x] Colour emoji in any control's `Text`, on both rendering paths and both platforms. GTK gets it for
       free (`pango_cairo_show_layout` is colour-glyph-capable and picks up the system emoji font). On Win32
