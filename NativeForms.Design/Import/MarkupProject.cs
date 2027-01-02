@@ -27,7 +27,7 @@ internal sealed partial class ProjectConversion {
     }
     if (views.Count == 0 && unreadable is not null)
       throw new UnreadableViewException(unreadable);
-    if (views.Count == 0)
+    if (views.Count == 0 && dialect != XamlDialect.Wpf)
       throw new InvalidDataException($"No supported visual root in {_project}. Choose a window, page or user control.");
 
     foreach (var (view, line) in dictionaries)
@@ -35,6 +35,9 @@ internal sealed partial class ProjectConversion {
         view.Record(line, "ResourceDictionary", $"The views have what they take from it: named values as constants of {resources.Constants!.Name}, the rest as plain ones. The file stays as it is.", MigrationOutcome.Adjusted);
       else
         view.Record(line, "ResourceDictionary", "Kept as original markup: no view and not the application merges it.");
+    if (views.Count == 0)
+      return this.KeepWpf(files);
+
     var bindings = new ViewBindings(_root, resources);
     bindings.Resolve(views, files.Where(static f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase)).Select(f => Path.GetRelativePath(_root, f)), token);
     var constants = resources.Constants!;
@@ -100,6 +103,8 @@ internal sealed partial class ProjectConversion {
     // The code was written without them where the project did not ask for them: Timer is in two of these namespaces.
     if (!hasUsings)
       _items.Add(ViewCode.LaterUsings.Select(static n => new XElement("Using", new XAttribute("Remove", n))));
+    if (main.UserControl && _xml.Descendants("OutputType").FirstOrDefault(static e => e.Value.Trim().ToLowerInvariant() is "exe" or "winexe") is { } started)
+      this.Review(started, "OutputType", $"No view is a window, so the project builds as a library. Put {main.Namespace}.{main.ClassName} on a form and start that.");
     if (!main.UserControl) {
       _properties.Add(new XElement("OutputType", "WinExe"), new XElement("StartupObject", "NativeFormsStartup"));
       this.AddPackageForView("Hawkynt.NativeForms.Backends.Windows");
@@ -190,7 +195,8 @@ internal sealed partial class ProjectConversion {
 
   /// <summary>The XAML dialect the project's build settings name; <see langword="null"/> when they name none.</summary>
   private XamlDialect? XamlDialectOf() {
-    bool Sets(string property) => _xml.Descendants(property).Any(IsTrue);
+    // MSBuild does not mind the case of a property: Microsoft's samples say UseWpf.
+    bool Sets(string property) => _xml.Descendants().Any(e => e.Name.LocalName.Equals(property, StringComparison.OrdinalIgnoreCase) && IsTrue(e));
     bool Uses(string package) => _xml.Descendants("PackageReference").Any(p => Include(p).Equals(package, StringComparison.OrdinalIgnoreCase));
     return Sets("UseMaui") || Uses("Xamarin.Forms") ? XamlDialect.Maui
       : Sets("UseWinUI") || Uses("Microsoft.WindowsAppSDK") || _xml.Descendants("TargetPlatformIdentifier").Any(p => p.Value.Trim() == "UAP") ? XamlDialect.WinUI
