@@ -1315,6 +1315,7 @@ Inherits `OwnerDrawnControl`. Implements `IBindableComponent`, `IDisposable`, `I
 | `ButtonBase` | `protected ButtonBase()` |  |
 | `AutoEllipsis` | `bool AutoEllipsis { get; set; }` | Whether a caption wider than the face ends in an ellipsis instead of being clipped. No platform button ellipsises its caption, so this paints the control (PRD §12). |
 | `CommandParameter` | `object CommandParameter { get; set; }` | The argument handed to `Command`'s guard and execute delegates. Changing it re-queries the guard. |
+| `CommandTarget` | `Control CommandTarget { get; set; }` | The control a `RoutedCommand` in `Command` starts at, such as the text box a button copies from; the button itself without one. Other commands do not use it. Changing it re-queries the guard. |
 | `Command` | `ICommand Command { get; set; }` | The MVVM command a click executes (with `CommandParameter`): any `ICommand`, the toolkit's `RelayCommand` included. Attaching one puts `Enabled` under its guard: `CanExecute` is applied at once and again on every `CanExecuteChanged`. Setting `null` detaches the subscription and leaves `Enabled` at its last value. |
 | `DefaultSize` | `protected override Size DefaultSize { get; }` | The Windows Forms default of 75×23 — the Windows Forms button size. |
 | `FlatBorderColor` | `Color FlatBorderColor { get; set; }` | The frame a `Flat` face carries at all times, or `Empty` (the default) for none until the face is pressed. Windows Forms' `FlatAppearance.BorderColor`. |
@@ -13054,6 +13055,7 @@ Implements `IBindableComponent`, `IDisposable`.
 | `Bounds` | `Rectangle Bounds { get; }` | The item's slot on its strip after the last layout pass, in the strip's coordinates; empty while it is not on a strip, in the overflow or not placed. |
 | `CanSelect` | `virtual bool CanSelect { get; }` | Whether the item can take the highlight; a separator and a label that is not a link cannot. |
 | `CommandParameter` | `object CommandParameter { get; set; }` | The value the `Command` receives in `CanExecute` and `Execute`; `null` by default. |
+| `CommandTarget` | `Control CommandTarget { get; set; }` | The control a `RoutedCommand` in `Command` starts at. Without one it is the control with the focus: in the window of the strip, or in that of the control a `ContextMenuStrip` was opened for. Other commands do not use it. |
 | `Command` | `ICommand Command { get; set; }` | The MVVM command this item invokes. `PerformClick` executes it, its `CanExecuteChanged` re-evaluates `Enabled`, and the hosting strip repaints — the same wiring a bound button gets. |
 | `ContentRectangle` | `Rectangle ContentRectangle { get; }` | Where the item's image and caption go, inside the two-pixel edge its hot and pressed backgrounds frame, in the item's own coordinates (its top-left corner is 0, 0), as in Windows Forms. |
 | `DataBindings` | `ControlBindingsCollection DataBindings { get; }` | The item's simple data bindings: `saveButton.DataBindings.Add("Enabled", document, "IsDirty")` enables the button while the current document has changes. See `Binding`. |
@@ -13468,6 +13470,7 @@ Inherits `ToolStripDropDownItem`. Implements `IBindableComponent`, `IDisposable`
 | `ShortcutKeys` | `Keys ShortcutKeys { get; set; }` | The shortcut chord that activates this item, for example `Keys.Control \| Keys.S`, or `None`. Dispatched by the owning `MenuStrip`. |
 | `ShowShortcutKeys` | `bool ShowShortcutKeys { get; set; }` | Whether the drop-down row shows the shortcut text right-aligned. Off hides the text only: the chord in `ShortcutKeys` still fires the item. Defaults to `true`. |
 | `OnClick` | `protected override void OnClick(EventArgs e)` | Raises `Click`. Subclasses toggle their check state before delegating here. |
+| `OnCommandChanged` | `protected override void OnCommandChanged(EventArgs e)` | A `RoutedCommand` brings its first key along, which the row shows where it has none of its own. |
 | `OnDrawItem` | `protected virtual void OnDrawItem(DrawItemEventArgs e)` | Raises `DrawItem`. |
 | `OnMeasureItem` | `protected virtual void OnMeasureItem(MeasureItemEventArgs e)` | Raises `MeasureItem`. |
 | `PerformDrawItem` | `void PerformDrawItem(DrawItemEventArgs e)` | Raises `DrawItem` with the arguments of another item, which this one paints. |
@@ -15949,7 +15952,41 @@ Inherits `CancelEventArgs`.
 
 ### Namespace `Hawkynt.NativeForms.ComponentModel`
 
-[`BindingExtensions`](#bindingextensions) · [`BindingFallback<T>`](#bindingfallbackt) · [`BindingMode`](#bindingmode) · [`BindingPath`](#bindingpath) · [`ChainedBinding<TRoot, TMid, TValue>`](#chainedbindingtroot-tmid-tvalue) · [`Component`](#component) · [`Container`](#container) · [`DesignerBrowsableAttribute`](#designerbrowsableattribute) · [`DesignerCatalog`](#designercatalog) · [`DesignerCategoryAttribute`](#designercategoryattribute) · [`DesignerDefaultAttribute`](#designerdefaultattribute) · [`DesignerDefaultEventAttribute`](#designerdefaulteventattribute) · [`DesignerEventInfo`](#designereventinfo) · [`DesignerExtenderInfo`](#designerextenderinfo) · [`DesignerIconAttribute`](#designericonattribute) · [`DesignerPartInfo`](#designerpartinfo) · [`DesignerPartMember`](#designerpartmember) · [`DesignerPropertyInfo`](#designerpropertyinfo) · [`DesignerProvidePropertyAttribute`](#designerprovidepropertyattribute) · [`DesignerTypeInfo`](#designertypeinfo) · [`GenerateDesignerCatalogAttribute`](#generatedesignercatalogattribute) · [`IContainer`](#icontainer) · [`INotifyListChanged`](#inotifylistchanged) · [`IReadOnlyObservableList<T>`](#ireadonlyobservablelistt) · [`ListChangeType`](#listchangetype) · [`ListChangedEventArgs`](#listchangedeventargs) · [`MigratedFromAttribute`](#migratedfromattribute) · [`ObservableList<T>`](#observablelistt) · [`ObservableObject`](#observableobject) · [`PathBinding<TControl, TSource, TValue>`](#pathbindingtcontrol-tsource-tvalue) · [`PropertyBinding<T>`](#propertybindingt) · [`PropertyBinding<TSource, TTarget>`](#propertybindingtsource-ttarget) · [`RelayCommand`](#relaycommand) · [`RelayCommand<T>`](#relaycommandt)
+[`ApplicationCommands`](#applicationcommands) · [`BindingExtensions`](#bindingextensions) · [`BindingFallback<T>`](#bindingfallbackt) · [`BindingMode`](#bindingmode) · [`BindingPath`](#bindingpath) · [`CanExecuteRoutedEventArgs`](#canexecuteroutedeventargs) · [`CanExecuteRoutedEventHandler`](#canexecuteroutedeventhandler) · [`ChainedBinding<TRoot, TMid, TValue>`](#chainedbindingtroot-tmid-tvalue) · [`CommandBinding`](#commandbinding) · [`CommandBindingCollection`](#commandbindingcollection) · [`CommandRequery`](#commandrequery) · [`Component`](#component) · [`Container`](#container) · [`ControlCommands`](#controlcommands) · [`DesignerBrowsableAttribute`](#designerbrowsableattribute) · [`DesignerCatalog`](#designercatalog) · [`DesignerCategoryAttribute`](#designercategoryattribute) · [`DesignerDefaultAttribute`](#designerdefaultattribute) · [`DesignerDefaultEventAttribute`](#designerdefaulteventattribute) · [`DesignerEventInfo`](#designereventinfo) · [`DesignerExtenderInfo`](#designerextenderinfo) · [`DesignerIconAttribute`](#designericonattribute) · [`DesignerPartInfo`](#designerpartinfo) · [`DesignerPartMember`](#designerpartmember) · [`DesignerPropertyInfo`](#designerpropertyinfo) · [`DesignerProvidePropertyAttribute`](#designerprovidepropertyattribute) · [`DesignerTypeInfo`](#designertypeinfo) · [`ExecutedRoutedEventArgs`](#executedroutedeventargs) · [`ExecutedRoutedEventHandler`](#executedroutedeventhandler) · [`GenerateDesignerCatalogAttribute`](#generatedesignercatalogattribute) · [`IContainer`](#icontainer) · [`INotifyListChanged`](#inotifylistchanged) · [`IReadOnlyObservableList<T>`](#ireadonlyobservablelistt) · [`InputBinding`](#inputbinding) · [`InputBindingCollection`](#inputbindingcollection) · [`ListChangeType`](#listchangetype) · [`ListChangedEventArgs`](#listchangedeventargs) · [`MigratedFromAttribute`](#migratedfromattribute) · [`ObservableList<T>`](#observablelistt) · [`ObservableObject`](#observableobject) · [`PathBinding<TControl, TSource, TValue>`](#pathbindingtcontrol-tsource-tvalue) · [`PropertyBinding<T>`](#propertybindingt) · [`PropertyBinding<TSource, TTarget>`](#propertybindingtsource-ttarget) · [`RelayCommand`](#relaycommand) · [`RelayCommand<T>`](#relaycommandt) · [`RoutedCommand`](#routedcommand) · [`RoutedUICommand`](#routeduicommand)
+
+#### `ApplicationCommands`
+
+The commands most applications have, with WPF's names, texts and keys. They do nothing until a `CommandBinding` runs them, except `Copy`, `Cut`, `Paste`, `Undo`, `Redo` and `SelectAll`, which the text boxes of the toolkit know.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CancelPrint` | `static RoutedUICommand CancelPrint { get; }` | Cancel print, without a key. |
+| `Close` | `static RoutedUICommand Close { get; }` | Close, without a key. |
+| `ContextMenu` | `static RoutedUICommand ContextMenu { get; }` | Context menu, `Shift+F10` and the menu key. |
+| `Copy` | `static RoutedUICommand Copy { get; }` | Copy, `Ctrl+C`. |
+| `CorrectionList` | `static RoutedUICommand CorrectionList { get; }` | Correction list, without a key. |
+| `Cut` | `static RoutedUICommand Cut { get; }` | Cut, `Ctrl+X`. |
+| `Delete` | `static RoutedUICommand Delete { get; }` | Delete, `Del`. |
+| `Find` | `static RoutedUICommand Find { get; }` | Find, `Ctrl+F`. |
+| `Help` | `static RoutedUICommand Help { get; }` | Help, `F1`. |
+| `New` | `static RoutedUICommand New { get; }` | New, `Ctrl+N`. |
+| `NotACommand` | `static RoutedUICommand NotACommand { get; }` | No command: an `InputBinding` of it leaves the key to the controls around. |
+| `Open` | `static RoutedUICommand Open { get; }` | Open, `Ctrl+O`. |
+| `Paste` | `static RoutedUICommand Paste { get; }` | Paste, `Ctrl+V`. |
+| `PrintPreview` | `static RoutedUICommand PrintPreview { get; }` | Print preview, `Ctrl+F2`. |
+| `Print` | `static RoutedUICommand Print { get; }` | Print, `Ctrl+P`. |
+| `Properties` | `static RoutedUICommand Properties { get; }` | Properties, `F4`. |
+| `Redo` | `static RoutedUICommand Redo { get; }` | Redo, `Ctrl+Y`. |
+| `Replace` | `static RoutedUICommand Replace { get; }` | Replace, `Ctrl+H`. |
+| `SaveAs` | `static RoutedUICommand SaveAs { get; }` | Save as, without a key. |
+| `Save` | `static RoutedUICommand Save { get; }` | Save, `Ctrl+S`. |
+| `SelectAll` | `static RoutedUICommand SelectAll { get; }` | Select all, `Ctrl+A`. |
+| `Stop` | `static RoutedUICommand Stop { get; }` | Stop, `Esc`. |
+| `Undo` | `static RoutedUICommand Undo { get; }` | Undo, `Ctrl+Z`. |
+
+```csharp
+copyItem.Command = ApplicationCommands.Copy;   // copies the selection of the text box with the focus
+```
 
 #### `BindingExtensions`
 
@@ -15993,6 +16030,30 @@ Factory for nested-path bindings, so the generic arguments flow from the selecto
 | --- | --- | --- |
 | `Chain` | `static ChainedBinding<TRoot, TMid, TValue> Chain<TRoot, TMid, TValue>(TRoot root, string midPropertyName, Func<TRoot, TMid> getMid, string valuePropertyName, Func<TMid, TValue> getValue, Action<TValue> onChanged, BindingFallback<TValue> fallbackValue = null)` | Chains two typed selectors into a live `root.Mid.Value` observation: `BindingPath.Chain(vm, nameof(vm.Child), v => v.Child, nameof(Child.Name), c => c.Name, onChanged)`. |
 
+#### `CanExecuteRoutedEventArgs`
+
+The question whether a `RoutedCommand` can run.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CanExecute` | `bool CanExecute { get; set; }` | The answer. `false` asks the next control on the way, unless `Handled` is set. |
+| `Command` | `RoutedCommand Command { get; }` | The command. |
+| `ContinueRouting` | `bool ContinueRouting { get; set; }` | Whether a key that stands for the command still reaches the others while it cannot run. |
+| `Handled` | `bool Handled { get; set; }` | Whether the answer is final. |
+| `OriginalSource` | `Control OriginalSource { get; }` | The control it starts at, under WPF's other name for it. |
+| `Parameter` | `object Parameter { get; }` | Its argument. |
+| `Source` | `Control Source { get; }` | The control it starts at. |
+
+#### `CanExecuteRoutedEventHandler`
+
+Says whether a `RoutedCommand` can run.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CanExecuteRoutedEventHandler` | `void CanExecuteRoutedEventHandler(object sender, CanExecuteRoutedEventArgs e)` | Says whether a `RoutedCommand` can run. |
+
 #### `ChainedBinding<TRoot, TMid, TValue>`
 
 A one-way nested-path binding (`root.Mid.Value`) built from chained typed selectors — the reflection-free answer to `"a.b.c"` path strings. It observes the root for replacements of the middle object and the middle object for changes of the leaf value, re-subscribing whenever the middle link swaps and unsubscribing from the one it left behind. Deeper paths compose by nesting: let the change callback drive another chain.
@@ -16003,6 +16064,37 @@ Implements `IDisposable`.
 | --- | --- | --- |
 | `ChainedBinding` | `ChainedBinding(TRoot root, string midPropertyName, Func<TRoot, TMid> getMid, string valuePropertyName, Func<TMid, TValue> getValue, Action<TValue> setTarget, BindingFallback<TValue> fallbackValue = null)` | Creates and immediately activates the chain, pushing the initial value (or fallback). |
 | `Dispose` | `void Dispose()` | Detaches from the root and from the currently observed middle object. |
+
+#### `CommandBinding`
+
+What a control does for a `RoutedCommand`; add it to `GetCommandBindings`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `CommandBinding` | `CommandBinding(RoutedCommand command, ExecutedRoutedEventHandler executed = null, CanExecuteRoutedEventHandler canExecute = null)` | Creates a binding. |
+| `Command` | `RoutedCommand Command { get; }` | The command. |
+| `CanExecute` | `event CanExecuteRoutedEventHandler CanExecute` | Says whether the command can run. |
+| `Executed` | `event ExecutedRoutedEventHandler Executed` | Runs the command. |
+
+#### `CommandBindingCollection`
+
+The command bindings of a control.
+
+Inherits `Collection<CommandBinding>`. Implements `ICollection`, `ICollection<CommandBinding>`, `IEnumerable`, `IEnumerable<CommandBinding>`, `IList`, `IList<CommandBinding>`, `IReadOnlyCollection<CommandBinding>`, `IReadOnlyList<CommandBinding>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `InsertItem` | `protected override void InsertItem(int index, CommandBinding item)` |  |
+| `SetItem` | `protected override void SetItem(int index, CommandBinding item)` |  |
+
+#### `CommandRequery`
+
+Tells commands without a change report of their own when to ask again whether they can run: each time the application has handled what was waiting and is idle, as WPF's `CommandManager.RequerySuggested` does after input.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Suggest` | `static void Suggest()` | Asks soon, for a change no input came before, such as work that ended on another thread. Any thread may call it. |
+| `Suggested` | `static event EventHandler Suggested` | Raised on the UI thread when a command may be able to run that could not before, or the other way round. |
 
 #### `Component`
 
@@ -16034,6 +16126,15 @@ Implements `IContainer`, `IDisposable`.
 | `Add` | `void Add(Component component)` | Takes ownership of a component (removing it from any previous container). |
 | `Dispose` | `void Dispose()` | Disposes every owned component, last-added first, and empties the container. |
 | `Remove` | `void Remove(Component component)` | Releases a component from this container without disposing it. |
+
+#### `ControlCommands`
+
+The commands a control runs and the keys it runs them by. A control that has none pays nothing for them.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `GetCommandBindings` | `static CommandBindingCollection GetCommandBindings(this Control control)` | What the control does for commands that start at it or inside it. |
+| `GetInputBindings` | `static InputBindingCollection GetInputBindings(this Control control)` | The keys and clicks that run a command while the focus or the pointer is at the control or inside it. |
 
 #### `DesignerBrowsableAttribute`
 
@@ -16251,6 +16352,28 @@ One designable type: how to create it and which members the designer shows.
 | `GetExtenderDefault` | `object GetExtenderDefault(DesignerExtenderInfo extender, DesignerTypeInfo extendee)` | An extender property's design-time default on a control of type `extendee`: what a fresh provider reports for a fresh control, one shared prototype of each, as with `GetDefaultValue`. |
 | `ShouldSerialize` | `bool ShouldSerialize(object component, DesignerPropertyInfo property)` | Whether the designer writes the property for `component`: `true` exactly when its current value differs from `GetDefaultValue`. |
 
+#### `ExecutedRoutedEventArgs`
+
+A `RoutedCommand` on its way from a control to the form.
+
+Inherits `EventArgs`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `Command` | `RoutedCommand Command { get; }` | The command. |
+| `Handled` | `bool Handled { get; set; }` | Whether the way ends here. The toolkit sets it after a handler ran. |
+| `OriginalSource` | `Control OriginalSource { get; }` | The control it started at, under WPF's other name for it. |
+| `Parameter` | `object Parameter { get; }` | Its argument. |
+| `Source` | `Control Source { get; }` | The control it started at. |
+
+#### `ExecutedRoutedEventHandler`
+
+Runs a `RoutedCommand`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `ExecutedRoutedEventHandler` | `void ExecutedRoutedEventHandler(object sender, ExecutedRoutedEventArgs e)` | Runs a `RoutedCommand`. |
+
 #### `GenerateDesignerCatalogAttribute`
 
 Opts a `static partial` class into the generated design-time catalog: the `NativeForms.Generators` source generator gives it a `Catalog` property listing every public, non-abstract, non-generic `Control` and `Component` with a public parameterless constructor, with their browsable properties and events, as delegates (no reflection). Without arguments the class's own assembly is catalogued; otherwise the assemblies containing the given types are.
@@ -16295,6 +16418,37 @@ A read-only view of an `ObservableList` that still reports its changes — hande
 Implements `IEnumerable`, `IEnumerable<T>`, `INotifyListChanged`, `IReadOnlyCollection<T>`, `IReadOnlyList<T>`.
 
 _No public or protected members._
+
+#### `InputBinding`
+
+A key, or a click, that runs a command while the focus (or the pointer) is in the control that has it or in one inside it; add it to `GetInputBindings`. On the form it is a shortcut of the whole window.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `InputBinding` | `InputBinding(ICommand command, Keys keys)` | Creates a binding of a key. |
+| `InputBinding` | `InputBinding(Keys keys)` | Creates a binding without a command yet. |
+| `InputBinding` | `InputBinding(MouseButtons button, int clicks = 1, Keys modifiers = 0)` | Creates a binding of a mouse button. |
+| `Button` | `MouseButtons Button { get; }` | The mouse button; `None` for a key. |
+| `Clicks` | `int Clicks { get; }` | The clicks it takes. |
+| `CommandParameter` | `object CommandParameter { get; set; }` | Its argument. |
+| `CommandTarget` | `Control CommandTarget { get; set; }` | Where a `RoutedCommand` starts; the control that has the binding without one. |
+| `Command` | `ICommand Command { get; set; }` | The command; `null` takes no key. |
+| `Keys` | `Keys Keys { get; set; }` | The key with its modifiers; the modifiers alone for a mouse button. |
+
+```csharp
+form.GetInputBindings().Add(new(model.Save, Keys.Control | Keys.S));
+```
+
+#### `InputBindingCollection`
+
+The input bindings of a control. Of two for the same key the later one counts.
+
+Inherits `Collection<InputBinding>`. Implements `ICollection`, `ICollection<InputBinding>`, `IEnumerable`, `IEnumerable<InputBinding>`, `IList`, `IList<InputBinding>`, `IReadOnlyCollection<InputBinding>`, `IReadOnlyList<InputBinding>`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `InsertItem` | `protected override void InsertItem(int index, InputBinding item)` |  |
+| `SetItem` | `protected override void SetItem(int index, InputBinding item)` |  |
 
 #### `ListChangeType`
 
@@ -16448,6 +16602,43 @@ Implements `ICommand`.
 | `Execute` | `void Execute(object parameter)` |  |
 | `RaiseCanExecuteChanged` | `void RaiseCanExecuteChanged()` | Signals that `CanExecute` may have changed so bound controls re-query it. |
 | `CanExecuteChanged` | `event EventHandler CanExecuteChanged` |  |
+
+#### `RoutedCommand`
+
+A command without code of its own, as WPF's: who runs it is decided when it runs. It asks the control it starts at and then each control around it, up to the form, for a `CommandBinding`; the text boxes of the toolkit answer the clipboard and undo commands of `ApplicationCommands` themselves.
+
+Implements `ICommand`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `RoutedCommand` | `RoutedCommand(string name = "", params Keys[] inputGestures)` | Creates a command. |
+| `RoutedCommand` | `RoutedCommand(string name, Type ownerType, IEnumerable<Keys> inputGestures = null)` | Creates a command that says which class it belongs to, as WPF's do. |
+| `InputGestures` | `List<Keys> InputGestures { get; }` | The keys that run it wherever a `CommandBinding` for it is around the focus. |
+| `Name` | `string Name { get; }` | The command's name. |
+| `OwnerType` | `Type OwnerType { get; }` | The class that has the command, where it was told. |
+| `CanExecute` | `bool CanExecute(object parameter, Control target)` | Whether somebody on the way from `target` to its form can run the command. |
+| `Execute` | `void Execute(object parameter, Control target)` | Runs the command at the first control on the way from `target` to its form that can. |
+| `ToString` | `override string ToString()` | The `Name`. |
+| `CanExecuteChanged` | `event EventHandler CanExecuteChanged` | Raised whenever the answer of `CanExecute` may be another one (`Suggested`). |
+
+```csharp
+static readonly RoutedCommand Reply = new("Reply", Keys.Control | Keys.R);
+
+form.GetCommandBindings().Add(new(Reply, (_, _) => this.Answer(), (_, e) => e.CanExecute = this.list.SelectedIndex >= 0));
+replyButton.Command = Reply;   // enabled while a mail is selected; Ctrl+R runs it too
+```
+
+#### `RoutedUICommand`
+
+A `RoutedCommand` with a text for the menus and buttons that start it.
+
+Inherits `RoutedCommand`. Implements `ICommand`.
+
+| Member | Signature | Summary |
+| --- | --- | --- |
+| `RoutedUICommand` | `RoutedUICommand(string text = "", string name = "", params Keys[] inputGestures)` | Creates a command. |
+| `RoutedUICommand` | `RoutedUICommand(string text, string name, Type ownerType, IEnumerable<Keys> inputGestures = null)` | Creates a command that says which class it belongs to, as WPF's do. |
+| `Text` | `string Text { get; set; }` | What menus and buttons show. |
 
 ### Namespace `Hawkynt.NativeForms.Drawing`
 
