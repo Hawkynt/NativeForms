@@ -49,14 +49,17 @@ public sealed partial class DesignDocument {
   /// <param name="baseDesign">For a form or user control that derives from another designed one of its project
   /// (<c>EditForm : BaseForm</c>): the base's document. Its controls are then <see cref="InheritedComponents"/>,
   /// which this file only changes, and its root type wins over <paramref name="rootType"/>. <see langword="null"/> for none.</param>
+  /// <param name="constants">The project's named constants, so that <c>AppResources.Accent</c> is a value; without them such an
+  /// assignment is opaque.</param>
   /// <exception cref="ArgumentNullException"><paramref name="text"/> is <see langword="null"/>.</exception>
-  public static DesignDocument Parse(string text, Func<string, bool>? isEnumType = null, string? rootType = null, DesignDocument? baseDesign = null) {
+  public static DesignDocument Parse(string text, Func<string, bool>? isEnumType = null, string? rootType = null, DesignDocument? baseDesign = null, DesignConstants? constants = null) {
     ArgumentNullException.ThrowIfNull(text);
     var newLine = text.IndexOf('\n') is var lf and > 0 && text[lf - 1] == '\r' ? "\r\n" : "\n";
     var doc = new DesignDocument(text, newLine, isNew: false) {
       _isEnumType = isEnumType ?? ToolkitCatalog.IsEnumType,
       RootType = (baseDesign?.RootType ?? rootType) == "UserControl" ? "UserControl" : "Form",
       BaseDesign = baseDesign,
+      Constants = constants,
     };
     doc.Read();
     return doc;
@@ -330,7 +333,7 @@ public sealed partial class DesignDocument {
     }
 
     if (assignment.IsKind(SyntaxKind.SimpleAssignmentExpression)
-        && DesignValue.Classify(assignment.Right, new(components.Contains, _isEnumType)) is { } value)
+        && DesignValue.Classify(assignment.Right, new(components.Contains, _isEnumType, this.Constants)) is { } value)
       return new(DesignStatementKind.Property, target, path) { Original = statement, Value = value, ValueNode = assignment.Right };
 
     if (assignment.IsKind(SyntaxKind.AddAssignmentExpression) && this.HandlerOf(assignment.Right, components) is { } handler)

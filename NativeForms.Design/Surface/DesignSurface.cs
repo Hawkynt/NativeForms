@@ -951,15 +951,24 @@ public sealed partial class DesignSurface {
         return;
 
       field = value;
+      if (value is not null && this.History.Document.Constants is { } constants)
+        value.Constants = constants;
       this.Rebuild();
     }
   }
 
-  /// <summary>Builds the scene again when a user control it shows changed on disk (<see cref="DesignUserControls.HasChanges"/>).</summary>
+  /// <summary>
+  /// Builds the scene again when a user control it shows (<see cref="DesignUserControls.HasChanges"/>) or a constant of the
+  /// project (<see cref="DesignConstants.Reload"/>) changed on disk.
+  /// </summary>
   /// <returns>Whether it was built again.</returns>
   public bool RefreshUserControls() {
-    if (this.UserControls is not { } designs || !designs.HasChanges())
+    var hasNewValues = this.History.Document.Constants?.Reload() == true;
+    if (!hasNewValues && this.UserControls?.HasChanges() != true)
       return false;
+
+    if (hasNewValues)
+      this.History.ReadAgain();
 
     this.Rebuild();
     return true;

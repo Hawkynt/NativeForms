@@ -4272,6 +4272,9 @@ constructors work. The details are in [`designer.md`](designer.md).
       held in local variables or fields, with constant values. Nothing of the project runs: a method, a data source, a loop
       or a project type is left out, the rest is drawn, and the chart says that some of it is only known at run time. The
       file does not change (`ChartReplayTests`).
+- [x] Named constants of the project as values (#1192): `const` and `static readonly` fields, read from the source, on the surface
+      and in the property grid with their name; read again when the file changes, kept when the same value is typed. What is no
+      constant expression keeps the default without an error (`DesignConstantsTests`).
 - [x] Selection with primary and secondary, Ctrl toggles, Shift adds, the form only alone; rubber band.
 - [x] Choose primary, selection bounds or padded parent for alignment. Distribute centres or
       gaps on either axis and flip or rotate layout rectangles in one undo step. Distinguish the
@@ -6180,13 +6183,14 @@ no-reflection rule (§2) covers Core, backends and apps, which never reference `
   - [x] hints, accessible names, tab order, default and cancel buttons
   - [x] a `RepeatButton` that repeats (`Delay` -> `RepeatDelay`, `Interval` -> `RepeatInterval`, #1195)
   - [x] `Popup` with `Child`, `IsOpen`, `Placement`, `PlacementTarget`, `StaysOpen`, `HorizontalOffset`, `VerticalOffset`, `Opened` and `Closed` (#1196)
-- [ ] Styles and resources of WPF (#483), specified in `docs/designer.md` ("WPF styles and resources"), tested by `XamlStyleTests` and
+- [x] Styles and resources of WPF (#483), specified in `docs/designer.md` ("WPF styles and resources"), tested by `XamlStyleTests` and
       `WpfStyleImportTests`:
   - [x] keyed and implicit styles by WPF's lookup, `BasedOn`, and values of the element before those of its style
   - [x] resources of elements, views, App.xaml and merged dictionaries, by relative, component, pack and `ms-appx` address
   - [x] one solid colour as `BackColor` or `ForeColor`, without handing it on where WPF does not
   - [x] colours of the system and of the Fluent themes follow `ITheme`, also when it changes
   - [x] the report has each setter, trigger and resource that is not converted once, and what became of the styles
-  - [ ] a named resource stays one place to edit (#1192)
+  - [x] a named resource stays one place to edit (#1192): a constant in `AppResources`, which elements and styles refer to, one
+        constant to another where a brush takes its colour from a resource; the report has each that is written out as well
 - [ ] Reproduce styles, templates, data contexts, server lifecycle and navigation semantics
       beyond the current control mappings. Check the converted examples on Windows and macOS.

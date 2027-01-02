@@ -772,6 +772,27 @@ The surface reads these statements in their order and runs nothing of the projec
 What is left out keeps its default and the rest is drawn. If it concerns the chart, a line at its lower left says
 *Some of this chart is only known at run time.* That line is on the surface only, not in the file or the running app.
 
+### Named constants on the surface
+
+A value can name a constant of the project (#1192), alone or as an argument:
+
+```csharp
+this.save.BackColor = AppResources.Accent;
+this.save.Size = new Size(AppResources.Wide, 30);
+```
+
+The designer reads the constant from the project's source and runs nothing. It takes `const` and `static readonly` fields of
+any class, by class name or in full (`global::Store.AppResources.Accent`), whose value is a literal, a colour, a size, a distance, a
+font or another such constant.
+
+- The surface shows the value. The property grid shows it too, and its description starts with *From AppResources.Accent.*
+- Typing the value it has keeps the constant. Another value replaces the constant on the selected controls only; to change it
+  for all, change the constant in the code.
+- When a file with a constant changes on disk, the form shows the new value as soon as the designer gets the focus.
+- A field that a method, a calculation or a static constructor sets, one that refers to itself, or one that two classes of
+  the same name have is not read: the property keeps its default on the surface, without an error, and the grid shows the
+  code, read-only. The file does not change.
+
 ### Align and distribute
 
 On **Home**, choose **Align to** before clicking an edge or centre. **Primary** keeps the
@@ -2169,8 +2190,32 @@ views, and runs nothing. Each element gets the values as if they were written on
   toolkit's theme: a generated `ApplyThemeColors` takes them from `ITheme` when the view loads and when the theme changes. The
   design view does not run it and shows the default colour. Nothing is written where the control has that colour anyway.
 
-The generated code has plain values, so a style is no longer one place to edit (#1192); the report says once per project how many
-styles went to how many elements. It also has every setter that an element of the style does not take, once, with the issue
+**Named resources stay one place to edit** (#1192). Each colour, brush, number, length, distance and text with a key that a view
+takes becomes a constant in `NativeFormsViews/AppResources.cs`, and the views refer to it:
+
+```csharp
+internal static readonly Color Deep = Color.FromArgb(16, 32, 48);
+internal static readonly Color Face = Deep;    // <SolidColorBrush x:Key="Face" Color="{StaticResource Deep}"/>
+internal const float Body = 12F;               // a font size of 16 pixels, in points
+
+this.save.BackColor = AppResources.Face;       // also when a style's setter names the resource
+```
+
+- A constant has the value as the control takes it: points for a font size, `&Save` for a caption `_Save`. A resource two
+  kinds of member take in different forms has one constant for each (`Tip`, `Tip2`).
+- The names are the keys, without what C# does not allow in them (`accent.brush` is `AccentBrush`); a number tells apart two
+  resources of one name. A project that has the word `AppResources` already gets `AppResources2`.
+- Two resources with the same colour stay two constants, and a control keeps its own where its container has the other one.
+- The view has a plain value where it is computed with another (a padding and the thickness of its border) or where it is
+  none of these (an alignment, a visibility). The report names each such resource with the first place. Positions and sizes the
+  import derives from a value, such as the room in a star column, do not follow it either.
+- A `DynamicResource` that code replaces at run time stays reported, with its constant: the toolkit has no lookup at run
+  time, so that code has to set the properties of the controls.
+- Fonts have no family here (#492), only their size.
+
+[Named constants on the surface](#named-constants-on-the-surface) says how the designer reads them. What a style's setter has
+without a resource is a plain value on each element; the report says once per project how many styles went to how many
+elements. It also has every setter that an element of the style does not take, once, with the issue
 for it: templates (#486), triggers (#487), gradients, images and borders (#488); and each line of code that replaces a resource at
 run time.
 

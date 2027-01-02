@@ -82,6 +82,7 @@ public sealed partial class DesignScene {
   };
 
   private void AddItem(Control control, DesignDocument document, string path, string code) {
+    code = DesignConstants.Expand(document.Constants, code);
     if (path == "AutoCompleteCustomSource" && (control switch { ComboBox c => c.AutoCompleteCustomSource, TextBox t => t.AutoCompleteCustomSource, _ => null }) is { } suggesting
         && SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax { Token.Value: string suggestion }) {
       suggesting.Add(suggestion);
@@ -171,7 +172,7 @@ public sealed partial class DesignScene {
     foreach (var op in component.Operations)
       if (op.Kind is DesignStatementKind.ItemsAdd or DesignStatementKind.ItemsAddRange)
         foreach (var code in op.Arguments)
-          if (SyntaxFactory.ParseExpression(code) is LiteralExpressionSyntax literal)
+          if (SyntaxFactory.ParseExpression(DesignConstants.Expand(component.Document.Constants, code)) is LiteralExpressionSyntax literal)
             switch (op.Member) {
               case "Items" when item is ToolStripComboBox list: list.Items.Add(literal.Token.Value); break;
               case "AutoCompleteCustomSource" when suggestions is not null && literal.Token.Value is string suggestion: suggestions.Add(suggestion); break;
